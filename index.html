@@ -81,6 +81,7 @@ button{cursor:pointer}
 .card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--blue-soft)}
 .card span{padding:9px 12px;overflow-wrap:anywhere}
 .card .tag{padding:0 12px 9px;font-size:.75rem;font-weight:600;color:var(--muted)}
+.sortrow{margin-bottom:10px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600}
@@ -185,6 +186,10 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
         <button class="btn" id="poolAdd">Tilføj</button>
       </div>
       <input class="search" id="poolSearch" type="search" placeholder="Søg" autocomplete="off">
+      <div class="row sortrow" role="group" aria-label="Sortering">
+        <button class="chip" data-sort="new">Nyeste først</button>
+        <button class="chip" data-sort="az">A–Å</button>
+      </div>
       <div class="chips" id="poolChips"></div>
       <ul class="poollist" id="poolList"></ul>
     </div>
@@ -299,6 +304,14 @@ function dayLong(k){ const d = fromKey(k); return `${DAYS[(d.getDay()+6)%7].toLo
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function norm(s){ return s.trim().toLowerCase(); }
 function inPool(text, recipeUid){ return state.pool.some(p => recipeUid ? p.recipeUid === recipeUid : (!p.recipeUid && norm(p.text) === norm(text))); }
+function sortMode(){ return (state.meta && state.meta.sort) || 'new'; }
+function sortPool(list){
+  const az = (a,b) => a.text.localeCompare(b.text, 'da');
+  if (sortMode() === 'az') return list.slice().sort(az);
+  const when = p => { const r = p.recipeUid && recipes.get(p.recipeUid); return (r && r.created) || ''; };
+  // Egne idéer ligger allerede med den nyeste først; opskrifter sorteres efter Paprikas oprettelsesdato
+  return list.slice().sort((a,b) => (a.recipeUid && b.recipeUid) ? (when(b).localeCompare(when(a)) || az(a,b)) : 0);
+}
 function poolOf(kind){ return state.pool.filter(p => kind === 'paprika' ? p.recipeUid : !p.recipeUid); }
 
 /* ---------- lokal lagring ---------- */
@@ -431,9 +444,12 @@ function renderWeek(){
 }
 
 function renderPool(){
-  const isRec = tab === 'paprika', pool = poolOf(tab);
+  const isRec = tab === 'paprika', pool = sortPool(poolOf(tab));
+  document.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === sortMode()));
   $('#poolTitle').textContent = isRec ? 'Paprika-opskrifter' : 'Madidéer';
   $('#poolSub').textContent = isRec ? 'Dine importerede opskrifter. Tryk på en for at åbne den.' : 'Dine egne idéer, uden opskrift.';
+  if (isRec && sortMode() === 'new' && recipes.size && ![...recipes.values()].some(r => r.created))
+    $('#poolSub').textContent = 'Importér din Paprika-fil igen under Data for at kunne sortere efter nyeste.';
   $('#poolAddRow').hidden = isRec;
   const cats = [...new Set(pool.flatMap(p => p.cats || []))].sort((a,b) => a.localeCompare(b, 'da'));
   const chips = [['all','Alle'], ...cats.map(c => ['c:' + c, c])];
@@ -523,7 +539,7 @@ function dayPicker(title, onPick){
   draw();
 }
 function poolPicker(k, kind){
-  const pool = poolOf(kind);
+  const pool = sortPool(poolOf(kind));
   if (!pool.length){ toast(kind === 'paprika' ? 'Ingen opskrifter endnu. Importér din Paprika-fil under Data.' : 'Ingen idéer endnu. Tilføj dem under Idéer.'); return; }
   const draw = (q='') => {
     const items = pool.filter(p => !q || norm(p.text).includes(norm(q)));
@@ -815,7 +831,7 @@ function normRecipe(r){
     uid: str(r.uid) || uid(), name: str(r.name) || 'Uden navn',
     description: str(r.description), ingredients: str(r.ingredients), directions: str(r.directions), notes: str(r.notes),
     servings: str(r.servings), prep: str(r.prep_time), cook: str(r.cook_time), total: str(r.total_time),
-    source: str(r.source), url: str(r.source_url), nutrition: str(r.nutritional_info),
+    created: str(r.created), source: str(r.source), url: str(r.source_url), nutrition: str(r.nutritional_info),
     rating: Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0))),
     cats: (Array.isArray(r.categories) ? r.categories : []).map(c => typeof c === 'string' ? c.trim() : str(c && c.name)).filter(c => c && !UUIDISH.test(c)),
     hasPhoto: false
@@ -1132,6 +1148,7 @@ $('#disconnect').onclick = disconnect;
 $('#paprikaBtn').onclick = () => $('#paprikaFile').click();
 $('#paprikaFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importPaprika(f); e.target.value = ''; });
 $('#paprikaRemove').onclick = removeLibrary;
+document.querySelector('.sortrow').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; state.meta.sort = b.dataset.sort; persist(); renderPool(); });
 $('#poolChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; poolFilter = c.dataset.chip; renderPool(); });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }
