@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Madplan">
+<meta name="theme-color" content="#23408e">
+<title>Madplan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323408e'/%3E%3Ccircle cx='32' cy='34' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='34' r='7' fill='%23f2c94c'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f9fd; --surface:#ffffff; --ink:#1a2238; --muted:#5e6a86; --line:#dfe5f2;
+  --blue:#23408e; --blue-soft:#e6ecf8; --blue-ink:#ffffff;
+  --butter:#f2c94c; --butter-soft:#fdf3d2; --danger:#b3261e; --ok:#2e7d4f;
+  --shadow:0 10px 30px rgba(20,35,80,.18);
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#0f1730; --surface:#172142; --ink:#e8edf8; --muted:#9aa7c7; --line:#26335c;
+    --blue:#9db3f2; --blue-soft:#1f2c55; --blue-ink:#0f1730;
+    --butter:#f2c94c; --butter-soft:#3a3420; --danger:#ff8a80; --ok:#7fd3a0;
+    --shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.titlerow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.top h1{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.01em;color:var(--blue)}
+.sync{background:none;border:none;padding:4px 0;font-size:.8rem;font-weight:600;color:var(--muted)}
+.sync[data-s="ok"]{color:var(--ok)}
+.sync[data-s="error"]{color:var(--danger)}
+.weeknav{display:flex;align-items:center;gap:8px;margin-top:6px}
+.weeknav .wk{flex:1;min-width:0}
+.weeknav .wk b{display:block;font-size:1.05rem}
+.weeknav .wk span{color:var(--muted);font-size:.9rem}
+.round{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:1.3rem;line-height:1}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:.9rem;font-weight:600}
+
+.week{list-style:none;margin:0;padding:6px 0}
+.day{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:relative}
+.day.today{background:var(--butter-soft)}
+.day.today::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--butter)}
+.dlabel{padding-top:2px}
+.dlabel .dn{display:block;font-weight:800;font-size:1.25rem;color:var(--blue);line-height:1.1}
+.dlabel .dd{display:block;color:var(--muted);font-size:.85rem;margin-top:2px}
+.dbody{min-width:0}
+.dishes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dish{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left;width:100%;font-weight:600;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dish:active{transform:scale(.99)}
+.empty{width:100%;text-align:left;background:none;border:1.5px dashed var(--line);border-radius:12px;padding:9px 12px;color:var(--muted)}
+.dtools{display:flex;gap:8px;margin-top:8px}
+.tool{background:none;border:none;color:var(--blue);font-weight:700;font-size:.9rem;padding:4px 2px}
+.adder{display:flex;gap:6px;margin-top:6px}
+.adder input,.field{flex:1;min-width:0;border:1.5px solid var(--blue);border-radius:12px;padding:9px 12px;background:var(--surface)}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--blue);color:var(--blue-ink)}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.btn.danger{color:var(--danger)}
+
+.pane{padding:14px 16px}
+.pane h2{margin:4px 0 4px;font-size:1.3rem}
+.pane p.sub{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.row{display:flex;gap:6px}
+.search{width:100%;margin:10px 0 12px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--surface)}
+.poollist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.poollist .dish{height:100%}
+.hint{color:var(--muted);text-align:center;padding:24px 8px}
+.week .hint{font-size:.85rem;padding:18px 16px}
+
+.block{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.block h3{margin:0 0 4px;font-size:1.05rem}
+.block p{margin:0 0 12px;color:var(--muted);font-size:.93rem}
+.block .row{flex-wrap:wrap}
+.stat{display:flex;gap:18px;margin-top:2px}
+.stat div b{display:block;font-size:1.5rem;color:var(--blue)}
+.stat div span{color:var(--muted);font-size:.85rem}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs .inner{display:flex;max-width:640px;width:100%}
+.tab{flex:1;background:none;border:none;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:.8rem;font-weight:700}
+.tab svg{width:24px;height:24px}
+.tab[aria-selected="true"]{color:var(--blue)}
+.tab .badge{font-size:.7rem;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:0 6px;margin-left:2px}
+
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(10,18,40,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s ease}
+.sheet{background:var(--surface);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:85vh;overflow:auto;animation:up .2s ease}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:2px 0 12px;font-size:1.15rem;overflow-wrap:anywhere}
+.sheet .sub{color:var(--muted);font-size:.9rem;margin:-8px 0 12px}
+.act{display:block;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:14px 4px;font-weight:600}
+.act:first-of-type{border-top:none}
+.act.danger{color:var(--danger)}
+.pickday{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:none;border-top:1px solid var(--line);padding:12px 4px;text-align:left}
+.pickday b{color:var(--blue)}
+.pickday span{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+.pickday.today b::after{content:" ●";color:var(--butter)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);max-width:92vw;animation:fade .15s ease}
+.toast button{background:none;border:none;color:var(--butter);font-weight:800}
+
+/* Drag & drop */
+.dish.dragging{opacity:.3}
+.dish.swap{border:2px dashed var(--blue);background:var(--blue-soft)}
+.ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;margin:0;border-color:var(--blue);box-shadow:var(--shadow)}
+.day.drop{background:var(--blue-soft)}
+body.is-dragging{user-select:none;-webkit-user-select:none}
+.is-dragging .round{border-color:var(--blue);border-width:2px}
+.round.hot{background:var(--butter);border-color:var(--butter);color:#1a2238}
+
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="titlerow">
+      <h1 id="title">Madplan</h1>
+      <button class="sync" id="syncStatus" data-tab="more" hidden></button>
+    </div>
+    <div class="weeknav" id="weeknav">
+      <button class="round" id="prevWeek" aria-label="Forrige uge">‹</button>
+      <div class="wk"><b id="weekLabel"></b><span id="weekRange"></span></div>
+      <button class="pill" id="thisWeek">I dag</button>
+      <button class="round" id="nextWeek" aria-label="Næste uge">›</button>
+    </div>
+  </header>
+
+  <main id="view-week"><ul class="week" id="week"></ul></main>
+
+  <main id="view-pool" hidden>
+    <div class="pane">
+      <h2>Idépulje</h2>
+      <p class="sub">Retter du kan plukke fra, når ugen skal planlægges.</p>
+      <div class="row">
+        <input class="field" id="poolInput" placeholder="Ny ret, fx lasagne" enterkeyhint="done" autocomplete="off">
+        <button class="btn" id="poolAdd">Tilføj</button>
+      </div>
+      <input class="search" id="poolSearch" type="search" placeholder="Søg i puljen" autocomplete="off">
+      <ul class="poollist" id="poolList"></ul>
+    </div>
+  </main>
+
+  <main id="view-more" hidden>
+    <div class="pane">
+      <div class="block">
+        <h3>Synkronisering mellem telefon og pc</h3>
+        <div id="syncOff">
+          <p>Gemmer madplanen i en privat fil på din GitHub-konto, så du ser det samme på alle dine enheder. Indsæt din GitHub-nøgle (et personal access token med adgang til gists) på hver enhed.</p>
+          <div class="row">
+            <input class="field" id="tokenInput" type="password" placeholder="Indsæt nøgle" autocomplete="off">
+            <button class="btn" id="connectBtn">Forbind</button>
+          </div>
+        </div>
+        <div id="syncOn" hidden>
+          <p id="syncText"></p>
+          <div class="row">
+            <button class="btn ghost" id="syncNow">Synkroniser nu</button>
+            <button class="btn ghost danger" id="disconnect">Afbryd på denne enhed</button>
+          </div>
+        </div>
+      </div>
+      <div class="block">
+        <h3>Overblik</h3>
+        <div class="stat" id="stats"></div>
+      </div>
+      <div class="block">
+        <h3>Eksportér</h3>
+        <p id="exportInfo"></p>
+        <div class="row">
+          <button class="btn" id="exportDownload">Download fil</button>
+          <button class="btn ghost" id="exportShare" hidden>Del fil</button>
+        </div>
+      </div>
+      <div class="block">
+        <h3>Importér</h3>
+        <p>Indlæs en fil, du tidligere har eksporteret.</p>
+        <button class="btn ghost" id="importBtn">Vælg fil</button>
+        <input type="file" id="importFile" hidden>
+      </div>
+      <div class="block">
+        <h3>Slet alt</h3>
+        <p>Fjerner hele madplanen og idépuljen. Er synkronisering slået til, slettes det også på dine andre enheder.</p>
+        <button class="btn ghost danger" id="wipe">Slet alle data</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="tabs"><div class="inner" role="tablist">
+  <button class="tab" role="tab" data-tab="week" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uge</button>
+  <button class="tab" role="tab" data-tab="pool" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4"/></svg><span>Pulje <span class="badge" id="poolCount">0</span></span></button>
+  <button class="tab" role="tab" data-tab="more" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>Data</button>
+</div></nav>
+
+<div id="layer"></div>
+
+<script>
+(() => {
+const KEY = 'madplan-data-v1';
+const SYNC_KEY = 'madplan-sync-v1';
+const FILE = 'madplan.json';
+const DAYS = ['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
+const SHORT = ['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
+const MONTHS = ['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
+
+let state = { version: 1, days: {}, pool: [], meta: {} };
+let canSave = true;
+let weekStart = startOfWeek(new Date());
+let tab = 'week';
+let addingDay = null;
+let undoSnap = null;
+let suppressClick = false;
+let press = null;
+let drag = null;
+let sync = null;                // { token, gistId }
+let syncState = 'off', syncMsg = '';
+let pushTimer = null, syncBusy = false;
+
+const $ = s => document.querySelector(s);
+const layer = $('#layer');
+
+/* ---------- helpers ---------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function startOfWeek(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; }
+function addDays(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function dkey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fromKey(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+function isoWeek(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-n); const y = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y)/86400000+1)/7); }
+function rangeText(a,b){ return a.getMonth()===b.getMonth() ? `${a.getDate()}.–${b.getDate()}. ${MONTHS[b.getMonth()]}` : `${a.getDate()}. ${MONTHS[a.getMonth()]} – ${b.getDate()}. ${MONTHS[b.getMonth()]}`; }
+function dayLong(k){ const d = fromKey(k); return `${DAYS[(d.getDay()+6)%7].toLowerCase()} d. ${d.getDate()}. ${MONTHS[d.getMonth()]}`; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function norm(s){ return s.trim().toLowerCase(); }
+function inPool(text){ return state.pool.some(p => norm(p.text) === norm(text)); }
+
+/* ---------- lokal lagring ---------- */
+const hasClaudeStorage = !!(window.storage && typeof window.storage.get === 'function');
+async function kvGet(key){
+  if (hasClaudeStorage){
+    try { const r = await window.storage.get(key, false); return r && r.value ? r.value : null; }
+    catch(e){ if (e && e.code === 'read_failed') throw e; return null; }
+  }
+  try { return localStorage.getItem(key); } catch(e){ return null; }
+}
+async function kvSet(key, val){
+  if (hasClaudeStorage) await window.storage.set(key, val, false);
+  else localStorage.setItem(key, val);
+}
+async function load(){
+  try { const v = await kvGet(KEY); return v ? JSON.parse(v) : null; }
+  catch(e){ canSave = false; toast('Gemte data kunne ikke læses. Ændringer gemmes ikke, før appen genåbnes.'); return null; }
+}
+async function persist(){
+  if (!canSave) return;
+  try { await kvSet(KEY, JSON.stringify(state)); } catch(e){ toast('Ændringen kunne ikke gemmes'); }
+}
+function commit(){
+  for (const k of Object.keys(state.days)) if (!state.days[k].length) delete state.days[k];
+  state.meta = state.meta || {};
+  state.meta.updatedAt = Date.now();
+  persist(); render(); schedulePush();
+}
+function snapshot(){ undoSnap = JSON.stringify({ days: state.days, pool: state.pool }); }
+function undo(){ if (!undoSnap) return; const s = JSON.parse(undoSnap); state.days = s.days; state.pool = s.pool; undoSnap = null; commit(); }
+
+/* ---------- data ---------- */
+function dayItems(k){ return state.days[k] || (state.days[k] = []); }
+function findInDay(k,id){ const arr = state.days[k] || []; return [arr, arr.findIndex(x => x.id === id)]; }
+function addToDay(k, text){ text = text.trim(); if (!text) return; dayItems(k).push({ id: uid(), text }); }
+function addToPool(text){ text = text.trim(); if (!text || inPool(text)) return false; state.pool.unshift({ id: uid(), text }); return true; }
+function validData(o){ return o && typeof o === 'object' && o.days && typeof o.days === 'object' && Array.isArray(o.pool); }
+function cleanData(o){
+  const fix = x => ({ id: (typeof x.id === 'string' && x.id) ? x.id : uid(), text: x.text.trim() });
+  const ok = x => x && typeof x.text === 'string' && x.text.trim();
+  const days = {};
+  for (const [k, arr] of Object.entries(o.days || {})){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(arr)) continue;
+    const items = arr.filter(ok).map(fix);
+    if (items.length) days[k] = items;
+  }
+  return { days, pool: o.pool.filter(ok).map(fix) };
+}
+function mergeData(data){
+  for (const [k, arr] of Object.entries(data.days)){
+    const cur = dayItems(k);
+    for (const it of arr) if (!cur.some(c => norm(c.text) === norm(it.text))) cur.push({ id: uid(), text: it.text });
+  }
+  for (const p of data.pool.slice().reverse()) addToPool(p.text);
+}
+function countItems(d){ return Object.values(d.days).reduce((n,a) => n + a.length, 0); }
+
+/* ---------- visning ---------- */
+function render(){
+  $('#view-week').hidden = tab !== 'week';
+  $('#view-pool').hidden = tab !== 'pool';
+  $('#view-more').hidden = tab !== 'more';
+  $('#weeknav').hidden = tab !== 'week';
+  $('#title').textContent = tab === 'more' ? 'Data' : 'Madplan';
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  $('#poolCount').textContent = state.pool.length;
+  if (tab === 'week') renderWeek();
+  if (tab === 'pool') renderPool();
+  if (tab === 'more') renderMore();
+  renderSync();
+}
+
+function renderWeek(){
+  const end = addDays(weekStart, 6);
+  $('#weekLabel').textContent = 'Uge ' + isoWeek(weekStart);
+  $('#weekRange').textContent = rangeText(weekStart, end);
+  const today = dkey(new Date());
+  let html = '';
+  for (let i = 0; i < 7; i++){
+    const d = addDays(weekStart, i), k = dkey(d), items = state.days[k] || [];
+    html += `<li class="day${k===today?' today':''}" data-day="${k}">
+      <div class="dlabel"><span class="dn">${SHORT[i]}</span><span class="dd">${d.getDate()}. ${MONTHS[d.getMonth()]}</span></div>
+      <div class="dbody">
+        ${items.length ? `<ul class="dishes">${items.map(it => `<li><button class="dish" data-act="dish" data-day="${k}" data-id="${it.id}">${esc(it.text)}</button></li>`).join('')}</ul>`
+          : (addingDay === k ? '' : `<button class="empty" data-act="add" data-day="${k}">Tryk for at tilføje</button>`)}
+        ${addingDay === k ? `<div class="adder"><input id="addInput" placeholder="Hvad skal I spise?" enterkeyhint="done" autocomplete="off" data-day="${k}"><button class="btn" data-act="addSave" data-day="${k}">Tilføj</button></div>` : ''}
+        ${addingDay !== k ? `<div class="dtools">${items.length ? `<button class="tool" data-act="add" data-day="${k}">+ Tilføj</button>` : ''}<button class="tool" data-act="fromPool" data-day="${k}">Fra puljen</button></div>` : ''}
+      </div></li>`;
+  }
+  html += `<li class="hint">Hold fingeren på en ret, og træk den over på en anden ret for at bytte dem om. Slip den på en tom dag for at flytte den dertil. Træk til pilene øverst for at skifte uge.</li>`;
+  $('#week').innerHTML = html;
+  if (drag){ const src = document.querySelector(`.dish[data-id="${drag.id}"]`); if (src) src.classList.add('dragging'); }
+  const inp = $('#addInput');
+  if (inp){
+    inp.focus();
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter'){ e.preventDefault(); addToDay(inp.dataset.day, inp.value); addingDay = null; commit(); }
+      if (e.key === 'Escape'){ addingDay = null; render(); }
+    });
+    inp.addEventListener('blur', () => setTimeout(() => {
+      if (addingDay !== inp.dataset.day) return;
+      addToDay(inp.dataset.day, inp.value); addingDay = null; commit();
+    }, 120));
+  }
+}
+
+function renderPool(){
+  const q = norm($('#poolSearch').value || '');
+  const items = state.pool.filter(p => !q || norm(p.text).includes(q));
+  $('#poolList').innerHTML = items.length
+    ? items.map(p => `<li><button class="dish" data-act="poolItem" data-id="${p.id}">${esc(p.text)}</button></li>`).join('')
+    : `<li class="hint" style="grid-column:1/-1">${state.pool.length ? 'Ingen retter matcher søgningen.' : 'Puljen er tom. Skriv en ret ovenfor for at komme i gang.'}</li>`;
+}
+
+function renderMore(){
+  $('#stats').innerHTML = `<div><b>${countItems(state)}</b><span>planlagte retter</span></div><div><b>${state.pool.length}</b><span>idéer i puljen</span></div>`;
+  const last = state.meta && state.meta.lastExport;
+  $('#exportInfo').textContent = 'Gem alle dine data som en fil, fx som ekstra sikkerhedskopi. ' +
+    (last ? `Sidst eksporteret ${new Date(last).toLocaleDateString('da-DK')}.` : 'Du har ikke eksporteret endnu.');
+  $('#exportShare').hidden = !canShareFiles();
+}
+
+const SYNC_LABEL = { off: '', ok: 'Synkroniseret', busy: 'Synkroniserer…', offline: 'Offline', error: 'Synk-fejl' };
+function setSync(s, msg){ syncState = s; syncMsg = msg || ''; renderSync(); }
+function renderSync(){
+  const st = $('#syncStatus');
+  st.hidden = !sync;
+  st.textContent = SYNC_LABEL[syncState] || '';
+  st.dataset.s = syncState;
+  $('#syncOff').hidden = !!sync;
+  $('#syncOn').hidden = !sync;
+  if (sync){
+    const texts = {
+      ok: 'Forbundet. Ændringer gemmes automatisk i skyen og hentes på dine andre enheder.',
+      busy: 'Forbundet. Synkroniserer lige nu…',
+      offline: 'Forbundet, men der er ingen internetforbindelse. Ændringer sendes, når du er online igen.',
+      error: 'Forbundet, men den seneste synkronisering fejlede.'
+    };
+    $('#syncText').textContent = (texts[syncState] || 'Forbundet.') + (syncMsg ? ' ' + syncMsg : '');
+  }
+}
+
+/* ---------- ark (menuer i bunden) ---------- */
+function closeLayer(){ layer.innerHTML = ''; }
+function overlay(inner, dismissable = true){
+  layer.innerHTML = `<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div></div>`;
+  if (dismissable) $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeLayer(); });
+  return layer.querySelector('.sheet');
+}
+function actionSheet(title, sub, actions, noCancel){
+  const sheet = overlay(`<h3>${esc(title)}</h3>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}${actions.map((a,i) => `<button class="act${a.danger?' danger':''}" data-i="${i}">${esc(a.label)}</button>`).join('')}${noCancel ? '' : '<button class="act" data-i="x" style="color:var(--muted)">Annullér</button>'}`, !noCancel);
+  sheet.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => {
+    const i = b.dataset.i; closeLayer(); if (i !== 'x') actions[+i].fn();
+  }));
+}
+function editSheet(title, value, onSave){
+  const sheet = overlay(`<h3>${esc(title)}</h3><div class="row"><input class="field" id="editInput" value="${esc(value)}" enterkeyhint="done" autocomplete="off"><button class="btn" id="editSave">Gem</button></div>`);
+  const inp = sheet.querySelector('#editInput');
+  inp.focus(); inp.select();
+  const done = () => { const v = inp.value.trim(); closeLayer(); if (v) onSave(v); };
+  sheet.querySelector('#editSave').addEventListener('click', done);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); done(); } });
+}
+function dayPicker(title, onPick){
+  let ws = weekStart;
+  const draw = () => {
+    const today = dkey(new Date());
+    let rows = '';
+    for (let i = 0; i < 7; i++){
+      const d = addDays(ws, i), k = dkey(d), items = state.days[k] || [];
+      rows += `<button class="pickday${k===today?' today':''}" data-k="${k}"><b>${DAYS[i]} ${d.getDate()}. ${MONTHS[d.getMonth()]}</b><span>${esc(items.map(x => x.text).join(', '))}</span></button>`;
+    }
+    const sheet = overlay(`<h3>${esc(title)}</h3>
+      <div class="weeknav" style="margin:0 0 8px"><button class="round" id="pPrev" aria-label="Forrige uge">‹</button><div class="wk"><b>Uge ${isoWeek(ws)}</b><span>${rangeText(ws, addDays(ws,6))}</span></div><button class="round" id="pNext" aria-label="Næste uge">›</button></div>
+      ${rows}<button class="act" id="pCancel" style="color:var(--muted);border-top:1px solid var(--line)">Annullér</button>`);
+    sheet.querySelector('#pPrev').onclick = () => { ws = addDays(ws, -7); draw(); };
+    sheet.querySelector('#pNext').onclick = () => { ws = addDays(ws, 7); draw(); };
+    sheet.querySelector('#pCancel').onclick = closeLayer;
+    sheet.querySelectorAll('.pickday').forEach(b => b.onclick = () => { closeLayer(); onPick(b.dataset.k); });
+  };
+  draw();
+}
+function poolPicker(k){
+  if (!state.pool.length){ toast('Puljen er tom. Tilføj idéer under Pulje.'); return; }
+  const draw = (q='') => {
+    const items = state.pool.filter(p => !q || norm(p.text).includes(norm(q)));
+    const sheet = overlay(`<h3>Vælg til ${esc(dayLong(k))}</h3>
+      <div class="row"><input class="search" id="ppSearch" type="search" placeholder="Søg" value="${esc(q)}" style="margin:0 0 10px" autocomplete="off"><button class="btn ghost" id="ppRand" style="margin-bottom:10px">Tilfældig</button></div>
+      <div id="ppList">${items.map(p => `<button class="act" data-id="${p.id}">${esc(p.text)}</button>`).join('') || '<p class="hint">Ingen match.</p>'}</div>
+      <button class="act" id="ppCancel" style="color:var(--muted);border-top:1px solid var(--line)">Annullér</button>`);
+    const s = sheet.querySelector('#ppSearch');
+    s.addEventListener('input', () => { const v = s.value; draw(v); const n = $('#ppSearch'); n.focus(); n.setSelectionRange(v.length, v.length); });
+    sheet.querySelector('#ppCancel').onclick = closeLayer;
+    sheet.querySelector('#ppRand').onclick = () => {
+      const pick = items[Math.floor(Math.random() * items.length)];
+      if (!pick) return; closeLayer(); addToDay(k, pick.text); commit(); toast(`${pick.text} er lagt på ${dayLong(k)}`);
+    };
+    sheet.querySelectorAll('#ppList .act').forEach(b => b.onclick = () => {
+      const p = state.pool.find(x => x.id === b.dataset.id); closeLayer(); if (p){ addToDay(k, p.text); commit(); }
+    });
+  };
+  draw();
+}
+
+/* ---------- menuer for retter ---------- */
+function dishMenu(k, id){
+  const [arr, i] = findInDay(k, id); if (i < 0) return;
+  const item = arr[i];
+  const acts = [
+    { label: 'Rediger', fn: () => editSheet('Rediger ret', item.text, v => { item.text = v; commit(); }) },
+    { label: 'Flyt til en anden dag', fn: () => dayPicker(`Flyt “${item.text}” til`, nk => {
+        const [a, j] = findInDay(k, id); if (j < 0) return; const [it] = a.splice(j, 1); dayItems(nk).push(it); commit(); toast(`Flyttet til ${dayLong(nk)}`);
+      }) },
+    { label: 'Kopiér til en anden dag', fn: () => dayPicker(`Kopiér “${item.text}” til`, nk => { addToDay(nk, item.text); commit(); toast(`Kopieret til ${dayLong(nk)}`); }) },
+  ];
+  if (i > 0) acts.push({ label: 'Flyt op', fn: () => { [arr[i-1], arr[i]] = [arr[i], arr[i-1]]; commit(); } });
+  if (i < arr.length - 1) acts.push({ label: 'Flyt ned', fn: () => { [arr[i+1], arr[i]] = [arr[i], arr[i+1]]; commit(); } });
+  if (!inPool(item.text)) acts.push({ label: 'Gem også i puljen', fn: () => { addToPool(item.text); commit(); toast('Gemt i puljen'); } });
+  acts.push({ label: 'Flyt tilbage til puljen', fn: () => { snapshot(); arr.splice(arr.indexOf(item), 1); addToPool(item.text); commit(); toast('Flyttet til puljen', true); } });
+  acts.push({ label: 'Slet', danger: true, fn: () => { snapshot(); arr.splice(arr.indexOf(item), 1); commit(); toast('Retten er slettet', true); } });
+  actionSheet(item.text, dayLong(k), acts);
+}
+function poolMenu(id){
+  const p = state.pool.find(x => x.id === id); if (!p) return;
+  actionSheet(p.text, 'Idépulje', [
+    { label: 'Læg på en dag', fn: () => dayPicker(`Læg “${p.text}” på`, k => { addToDay(k, p.text); commit(); toast(`Lagt på ${dayLong(k)}`); }) },
+    { label: 'Læg på en dag og fjern fra puljen', fn: () => dayPicker(`Læg “${p.text}” på`, k => {
+        addToDay(k, p.text); state.pool = state.pool.filter(x => x.id !== id); commit(); toast(`Lagt på ${dayLong(k)}`);
+      }) },
+    { label: 'Rediger', fn: () => editSheet('Rediger idé', p.text, v => { p.text = v; commit(); }) },
+    { label: 'Slet', danger: true, fn: () => { snapshot(); state.pool = state.pool.filter(x => x.id !== id); commit(); toast('Idéen er slettet', true); } },
+  ]);
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, withUndo){
+  clearTimeout(toastTimer);
+  const old = document.querySelector('.toast'); if (old) old.remove();
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status');
+  t.innerHTML = `<span>${esc(msg)}</span>${withUndo ? '<button>Fortryd</button>' : ''}`;
+  if (withUndo) t.querySelector('button').onclick = () => { t.remove(); undo(); };
+  document.body.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), withUndo ? 5000 : 2600);
+}
+
+/* ---------- eksport / import ---------- */
+function exportPayload(){
+  return JSON.stringify({ app: 'madplan', version: 1, exportedAt: new Date().toISOString(), days: state.days, pool: state.pool }, null, 2);
+}
+function exportName(){ return `madplan-${dkey(new Date())}.json`; }
+function markExported(){ state.meta.lastExport = Date.now(); persist(); render(); }
+function canShareFiles(){
+  try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] })); } catch(e){ return false; }
+}
+function downloadExport(){
+  const blob = new Blob([exportPayload()], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = exportName();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  markExported(); toast('Filen er downloadet');
+}
+async function shareExport(){
+  const file = new File([exportPayload()], exportName(), { type: 'application/json' });
+  try { await navigator.share({ files: [file], title: 'Madplan backup' }); markExported(); }
+  catch(e){ if (e && e.name !== 'AbortError') toast('Filen kunne ikke deles. Brug Download fil i stedet.'); }
+}
+function handleImportFile(file){
+  const r = new FileReader();
+  r.onload = () => {
+    let o; try { o = JSON.parse(r.result); } catch(e){ toast('Filen er ikke en gyldig madplan-fil'); return; }
+    if (!validData(o)){ toast('Filen er ikke en gyldig madplan-fil'); return; }
+    const data = cleanData(o);
+    actionSheet('Importér madplan', `Filen indeholder ${countItems(data)} planlagte retter og ${data.pool.length} idéer.`, [
+      { label: 'Erstat alt med filens indhold', danger: true, fn: () => { snapshot(); state.days = data.days; state.pool = data.pool; commit(); toast('Data er importeret', true); } },
+      { label: 'Flet sammen med det, jeg har', fn: () => { snapshot(); mergeData(data); commit(); toast('Data er flettet sammen', true); } },
+    ]);
+  };
+  r.readAsText(file);
+}
+
+/* ---------- synkronisering via GitHub Gist ---------- */
+async function gh(token, path, opts = {}){
+  const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch('https://api.github.com' + path, { ...opts, headers, cache: 'no-store' });
+  if (!r.ok){ const err = new Error('HTTP ' + r.status); err.status = r.status; throw err; }
+  return r.json();
+}
+function remotePayload(){
+  return JSON.stringify({ app: 'madplan', version: 1, updatedAt: state.meta.updatedAt || 0, days: state.days, pool: state.pool });
+}
+async function readRemote(token, gistId){
+  const g = await gh(token, '/gists/' + gistId);
+  const f = g.files && g.files[FILE];
+  if (!f) return null;
+  const content = f.truncated ? await fetch(f.raw_url).then(r => r.text()) : f.content;
+  try { return JSON.parse(content); } catch(e){ return null; }
+}
+function applyRemote(remote){
+  const data = cleanData(remote);
+  state.days = data.days; state.pool = data.pool;
+  state.meta.updatedAt = remote.updatedAt || Date.now();
+  state.meta.syncedAt = state.meta.updatedAt;
+  persist(); render();
+}
+function handleSyncError(e){
+  if (e && e.status === 401) setSync('error', 'GitHub afviser nøglen. Afbryd og forbind igen med en ny nøgle.');
+  else if (e && (e.status === 403 || e.status === 404)) setSync('error', 'Datafilen på GitHub kunne ikke nås. Afbryd og forbind igen.');
+  else if (!navigator.onLine || e instanceof TypeError) setSync('offline');
+  else setSync('error', 'Prøv igen om lidt.');
+}
+function schedulePush(){
+  if (!sync) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(push, 1200);
+}
+async function push(){
+  clearTimeout(pushTimer); pushTimer = null;
+  if (!sync) return;
+  if (syncBusy){ schedulePush(); return; }
+  syncBusy = true; setSync('busy');
+  const at = state.meta.updatedAt || 0;
+  try {
+    await gh(sync.token, '/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [FILE]: { content: remotePayload() } } }) });
+    state.meta.syncedAt = at; persist(); setSync('ok');
+  } catch(e){ handleSyncError(e); }
+  finally { syncBusy = false; }
+}
+async function pull(){
+  if (!sync || syncBusy || pushTimer || drag || addingDay || layer.innerHTML) return;
+  syncBusy = true; setSync('busy');
+  let needPush = false;
+  try {
+    const remote = await readRemote(sync.token, sync.gistId);
+    const localAt = state.meta.updatedAt || 0;
+    const remoteAt = remote && validData(remote) ? (remote.updatedAt || 0) : -1;
+    if (remoteAt > localAt){
+      if (drag || addingDay || layer.innerHTML || pushTimer) { setSync('ok'); return; } // brugeren er i gang – prøv igen senere
+      applyRemote(remote);
+    } else if (localAt > remoteAt) needPush = true;
+    setSync('ok');
+  } catch(e){ handleSyncError(e); }
+  finally { syncBusy = false; }
+  if (needPush) push();
+}
+async function connect(){
+  const token = $('#tokenInput').value.trim();
+  if (!token){ toast('Indsæt først din GitHub-nøgle'); return; }
+  $('#connectBtn').disabled = true;
+  try {
+    const gists = await gh(token, '/gists?per_page=100');
+    let g = gists.find(x => x.files && x.files[FILE]);
+    let remote = null;
+    if (g) remote = await readRemote(token, g.id);
+    else g = await gh(token, '/gists', { method: 'POST', body: JSON.stringify({ description: 'Madplan data (oprettet af Madplan-appen)', public: false, files: { [FILE]: { content: remotePayload() } } }) });
+    sync = { token, gistId: g.id };
+    await kvSet(SYNC_KEY, JSON.stringify(sync));
+    $('#tokenInput').value = '';
+    setSync('ok');
+    const remoteData = remote && validData(remote) ? cleanData(remote) : null;
+    const hasRemote = remoteData && (countItems(remoteData) || remoteData.pool.length);
+    const hasLocal = countItems(state) || state.pool.length;
+    if (hasRemote && hasLocal){
+      actionSheet('Der ligger allerede en madplan i skyen', `Skyen har ${countItems(remoteData)} retter og ${remoteData.pool.length} idéer. Denne enhed har ${countItems(state)} retter og ${state.pool.length} idéer.`, [
+        { label: 'Brug madplanen fra skyen', fn: () => { applyRemote(remote); toast('Forbundet'); } },
+        { label: 'Flet de to sammen', fn: () => { state.days = remoteData.days; state.pool = remoteData.pool; mergeLocal(); } },
+        { label: 'Overskriv skyen med denne enheds data', danger: true, fn: () => { commit(); toast('Forbundet'); } },
+      ], true);
+    } else if (hasRemote){
+      applyRemote(remote); toast('Forbundet. Madplanen er hentet fra skyen.');
+    } else {
+      commit(); toast('Forbundet');
+    }
+  } catch(e){
+    sync = null; setSync('off');
+    if (e && e.status === 401) toast('GitHub afviste nøglen. Tjek at den er kopieret helt.');
+    else if (e && (e.status === 403 || e.status === 404)) toast('Nøglen mangler adgang til gists.');
+    else toast('Kunne ikke forbinde. Tjek internetforbindelsen.');
+  } finally { $('#connectBtn').disabled = false; }
+}
+let localBeforeMerge = null;
+function mergeLocal(){
+  mergeData(localBeforeMerge); localBeforeMerge = null; commit(); toast('Forbundet, og madplanerne er flettet');
+}
+async function disconnect(){
+  clearTimeout(pushTimer); pushTimer = null;
+  sync = null; setSync('off');
+  try { await kvSet(SYNC_KEY, ''); } catch(e){}
+  toast('Synkronisering er slået fra på denne enhed. Dine data ligger stadig her og i skyen.');
+}
+
+/* ---------- drag & drop: byt retter ---------- */
+function pressStart(x, y, el, isMouse){
+  cancelPress();
+  press = { x, y, el, day: el.dataset.day, id: el.dataset.id, isMouse };
+  if (!isMouse) press.timer = setTimeout(() => beginDrag(press.x, press.y), 320);
+}
+function cancelPress(){ if (press && press.timer) clearTimeout(press.timer); press = null; }
+function pressMove(x, y){
+  if (drag){ drag.x = x; drag.y = y; moveGhost(); return true; }
+  if (!press) return false;
+  const dist = Math.hypot(x - press.x, y - press.y);
+  if (press.isMouse){ if (dist > 6) beginDrag(x, y); }
+  else if (dist > 10) cancelPress();
+  return !!drag;
+}
+function beginDrag(x, y){
+  if (!press) return;
+  const el = press.el, r = el.getBoundingClientRect();
+  const ghost = el.cloneNode(true);
+  ghost.className = 'dish ghost';
+  ghost.style.width = r.width + 'px';
+  document.body.appendChild(ghost);
+  drag = { day: press.day, id: press.id, ghost, offX: x - r.left, offY: y - r.top, x, y, target: undefined, targetId: null, weekBtn: null, weekTimer: null };
+  cancelPress();
+  el.classList.add('dragging');
+  document.body.classList.add('is-dragging');
+  sx = null;
+  if (navigator.vibrate) navigator.vibrate(15);
+  moveGhost();
+  drag.raf = requestAnimationFrame(autoScroll);
+}
+function moveGhost(){
+  drag.ghost.style.transform = `translate(${drag.x - drag.offX}px, ${drag.y - drag.offY}px) rotate(-2deg)`;
+  updateTarget();
+}
+function updateTarget(){
+  if (!drag) return;
+  const under = document.elementFromPoint(drag.x, drag.y);
+
+  const btn = under ? under.closest('#prevWeek, #nextWeek') : null;
+  if (btn !== drag.weekBtn){
+    clearTimeout(drag.weekTimer);
+    if (drag.weekBtn) drag.weekBtn.classList.remove('hot');
+    drag.weekBtn = btn;
+    if (btn){
+      btn.classList.add('hot');
+      drag.weekTimer = setTimeout(() => {
+        if (!drag) return;
+        weekStart = addDays(weekStart, btn.id === 'nextWeek' ? 7 : -7);
+        btn.classList.remove('hot'); drag.weekBtn = null;
+        drag.target = undefined;
+        renderWeek(); updateTarget();
+      }, 650);
+    }
+  }
+
+  const overDish = under ? under.closest('.dish') : null;
+  const overSelf = overDish && overDish.dataset.id === drag.id;
+  const day = (under && !overSelf) ? under.closest('.day') : null;
+  let targetId = null;
+  if (day){
+    let best = Infinity;
+    day.querySelectorAll('.dish').forEach(d => {
+      if (d.dataset.id === drag.id) return;
+      const r = d.getBoundingClientRect();
+      const dist = Math.abs(drag.y - (r.top + r.height / 2));
+      if (dist < best){ best = dist; targetId = d.dataset.id; }
+    });
+  }
+  const dk = day ? day.dataset.day : null;
+  if (dk === drag.target && targetId === drag.targetId) return;
+  drag.target = dk; drag.targetId = targetId;
+
+  document.querySelectorAll('.day.drop').forEach(d => d.classList.remove('drop'));
+  document.querySelectorAll('.dish.swap').forEach(d => d.classList.remove('swap'));
+  if (day){
+    day.classList.add('drop');
+    if (targetId) day.querySelector(`.dish[data-id="${targetId}"]`).classList.add('swap');
+  }
+}
+function autoScroll(){
+  if (!drag) return;
+  const topEdge = document.querySelector('.top').getBoundingClientRect().bottom + 40;
+  const botEdge = window.innerHeight - 130;
+  let v = 0;
+  if (drag.y < topEdge && drag.y > topEdge - 120) v = -Math.min(16, (topEdge - drag.y) / 3);
+  else if (drag.y > botEdge) v = Math.min(16, (drag.y - botEdge) / 3);
+  if (v){ window.scrollBy(0, v); updateTarget(); }
+  drag.raf = requestAnimationFrame(autoScroll);
+}
+function finishDrag(){
+  cancelAnimationFrame(drag.raf); clearTimeout(drag.weekTimer);
+  drag.ghost.remove();
+  document.querySelectorAll('.day.drop').forEach(d => d.classList.remove('drop'));
+  document.querySelectorAll('.dish.swap').forEach(d => d.classList.remove('swap'));
+  document.querySelectorAll('.round.hot').forEach(d => d.classList.remove('hot'));
+  document.body.classList.remove('is-dragging');
+  drag = null;
+}
+function pressEnd(){
+  if (!drag){ cancelPress(); return; }
+  const { day, id, target, targetId } = drag;
+  finishDrag();
+  suppressClick = true; setTimeout(() => { suppressClick = false; }, 400);
+  const [src, i] = findInDay(day, id);
+  if (!target || i < 0){ render(); return; }
+  if (targetId){
+    const [dst, j] = findInDay(target, targetId);
+    if (j < 0){ render(); return; }
+    snapshot();
+    const a = src[i], b = dst[j];
+    src[i] = b; dst[j] = a;
+    commit();
+    toast(target === day ? 'Rækkefølgen er byttet om' : `${a.text} og ${b.text} har byttet plads`, true);
+  } else {
+    if (target === day){ render(); return; }
+    snapshot();
+    const [item] = src.splice(i, 1);
+    dayItems(target).push(item);
+    commit();
+    toast(`Flyttet til ${dayLong(target)}`, true);
+  }
+}
+
+/* ---------- hændelser ---------- */
+document.addEventListener('click', e => {
+  if (suppressClick){ suppressClick = false; e.preventDefault(); return; }
+  const t = e.target.closest('[data-act],[data-tab]'); if (!t || layer.contains(t)) return;
+  if (t.dataset.tab){ tab = t.dataset.tab; addingDay = null; render(); window.scrollTo(0,0); return; }
+  const k = t.dataset.day;
+  switch (t.dataset.act){
+    case 'add': addingDay = k; render(); break;
+    case 'addSave': { const inp = $('#addInput'); addToDay(k, inp ? inp.value : ''); addingDay = null; commit(); break; }
+    case 'fromPool': poolPicker(k); break;
+    case 'dish': dishMenu(k, t.dataset.id); break;
+    case 'poolItem': poolMenu(t.dataset.id); break;
+  }
+});
+$('#prevWeek').onclick = () => { weekStart = addDays(weekStart, -7); addingDay = null; render(); };
+$('#nextWeek').onclick = () => { weekStart = addDays(weekStart, 7); addingDay = null; render(); };
+$('#thisWeek').onclick = () => { weekStart = startOfWeek(new Date()); addingDay = null; render(); };
+
+const poolAdd = () => {
+  const inp = $('#poolInput'); const v = inp.value.trim(); if (!v) return;
+  if (!addToPool(v)){ toast('Den ret er allerede i puljen'); return; }
+  inp.value = ''; commit(); inp.focus();
+};
+$('#poolAdd').onclick = poolAdd;
+$('#poolInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); poolAdd(); } });
+$('#poolSearch').addEventListener('input', renderPool);
+
+$('#exportDownload').onclick = downloadExport;
+$('#exportShare').onclick = shareExport;
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) handleImportFile(f); e.target.value = ''; });
+$('#wipe').onclick = () => actionSheet('Slet alle data?', 'Madplanen og idépuljen fjernes.', [
+  { label: 'Ja, slet alt', danger: true, fn: () => { snapshot(); state.days = {}; state.pool = []; commit(); toast('Alle data er slettet', true); } },
+]);
+
+$('#connectBtn').onclick = () => { localBeforeMerge = { days: JSON.parse(JSON.stringify(state.days)), pool: state.pool.slice() }; connect(); };
+$('#tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#connectBtn').click(); } });
+$('#syncNow').onclick = () => { if (pushTimer) push(); else pull(); };
+$('#disconnect').onclick = disconnect;
+
+const weekList = $('#week');
+weekList.addEventListener('touchstart', e => {
+  const el = e.target.closest('.dish'); if (!el || e.touches.length > 1) return;
+  const t = e.touches[0]; pressStart(t.clientX, t.clientY, el, false);
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!press && !drag) return;
+  const t = e.touches[0];
+  if (pressMove(t.clientX, t.clientY) && e.cancelable) e.preventDefault();
+}, { passive: false });
+document.addEventListener('touchend', () => { if (press || drag) pressEnd(); });
+document.addEventListener('touchcancel', () => { if (drag){ finishDrag(); render(); } cancelPress(); });
+weekList.addEventListener('mousedown', e => {
+  if (e.button !== 0 || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
+  const el = e.target.closest('.dish'); if (!el) return;
+  pressStart(e.clientX, e.clientY, el, true);
+});
+document.addEventListener('mousemove', e => { if ((press && press.isMouse) || drag){ if (pressMove(e.clientX, e.clientY)) e.preventDefault(); } });
+document.addEventListener('mouseup', () => { if ((press && press.isMouse) || drag) pressEnd(); });
+weekList.addEventListener('contextmenu', e => { if (e.target.closest('.dish')) e.preventDefault(); });
+
+/* Swipe mellem uger */
+let sx = null, sy = null;
+const wv = $('#view-week');
+wv.addEventListener('touchstart', e => { if (addingDay) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+wv.addEventListener('touchend', e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5){ weekStart = addDays(weekStart, dx < 0 ? 7 : -7); render(); }
+}, { passive: true });
+
+/* Hent ændringer fra andre enheder, når appen åbnes eller er i brug */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') pull();
+  else if (pushTimer) push();
+});
+window.addEventListener('online', () => pull());
+setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 30000);
+
+/* Manifest, så den kan føjes til startskærmen */
+try {
+  const icon = document.querySelector('link[rel=icon]').href;
+  const manifest = { name: 'Madplan', short_name: 'Madplan', start_url: location.href.split('#')[0], display: 'standalone', background_color: '#f7f9fd', theme_color: '#23408e', icons: [{ src: icon, sizes: 'any', type: 'image/svg+xml' }] };
+  const link = document.createElement('link'); link.rel = 'manifest';
+  link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(link);
+} catch(e){}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- start ---------- */
+(async () => {
+  const saved = await load();
+  if (saved && typeof saved === 'object'){
+    state = { version: 1, days: saved.days || {}, pool: saved.pool || [], meta: saved.meta || {} };
+  }
+  try { const s = await kvGet(SYNC_KEY); if (s){ sync = JSON.parse(s); syncState = 'ok'; } } catch(e){}
+  render();
+  if (sync) pull();
+})();
+})();
+</script>
+</body>
+</html>
