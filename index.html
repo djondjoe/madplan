@@ -56,10 +56,14 @@ button{cursor:pointer}
 .dlabel .dd{display:block;color:var(--muted);font-size:.85rem;margin-top:2px}
 .dbody{min-width:0}
 .dishes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.dish{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left;width:100%;font-weight:600;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dish{display:flex;align-items:center;gap:10px;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left;width:100%;font-weight:600;overflow-wrap:anywhere;min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dish > span{min-width:0}
+.dish.has-thumb{padding:6px 12px 6px 6px}
+.rthumb{flex:none;width:42px;height:42px;border-radius:8px;border:none;padding:0;overflow:hidden;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
+.rthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .dish:active{transform:scale(.99)}
 .empty{width:100%;text-align:left;background:none;border:1.5px dashed var(--line);border-radius:12px;padding:9px 12px;color:var(--muted)}
-.dtools{display:flex;gap:8px;margin-top:8px}
+.dtools{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
 .tool{background:none;border:none;color:var(--blue);font-weight:700;font-size:.9rem;padding:4px 2px}
 .adder{display:flex;gap:6px;margin-top:6px}
 .adder input,.field{flex:1;min-width:0;border:1.5px solid var(--blue);border-radius:12px;padding:9px 12px;background:var(--surface)}
@@ -73,7 +77,14 @@ button{cursor:pointer}
 .row{display:flex;gap:6px}
 .search{width:100%;margin:10px 0 12px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--surface)}
 .poollist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.poollist .dish{height:100%}
+.card{display:flex;flex-direction:column;height:100%;width:100%;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-weight:600;padding:0}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--blue-soft)}
+.card span{padding:9px 12px;overflow-wrap:anywhere}
+.card .tag{padding:0 12px 9px;font-size:.75rem;font-weight:600;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
 .hint{color:var(--muted);text-align:center;padding:24px 8px}
 .week .hint{font-size:.85rem;padding:18px 16px}
 
@@ -107,6 +118,31 @@ button{cursor:pointer}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);max-width:92vw;animation:fade .15s ease}
 .toast button{background:none;border:none;color:var(--butter);font-weight:800}
+
+/* Opskriftsvisning */
+.reader{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;animation:fade .15s ease}
+.rhead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg)}
+.rhead .pill[aria-pressed="true"]{background:var(--butter);border-color:var(--butter);color:#1a2238}
+.rinner{max-width:640px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.rimg{width:100%;max-height:45vh;object-fit:cover;display:block}
+.rbody{padding:4px 16px}
+.rbody h2{margin:10px 0 4px;font-size:1.6rem;line-height:1.15;color:var(--blue)}
+.rbody h3{margin:22px 0 8px;font-size:1.1rem}
+.rbody p{margin:0 0 10px}
+.stars{color:var(--butter);letter-spacing:2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.meta span{background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{border-bottom:1px solid var(--line)}
+.ing .ihead{font-weight:800;padding:12px 0 6px;border-bottom:none}
+.ingb{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 0}
+.ingb.done{color:var(--muted);text-decoration:line-through}
+.steps{margin:0;padding-left:1.4em}
+.steps li{margin-bottom:12px;padding-left:4px}
+.steps li::marker{color:var(--blue);font-weight:800}
+.pre{white-space:pre-line}
+.muted{color:var(--muted)}
+.rbody a{color:var(--blue);font-weight:700}
 
 /* Drag & drop */
 .dish.dragging{opacity:.3}
@@ -142,13 +178,14 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 
   <main id="view-pool" hidden>
     <div class="pane">
-      <h2>Idépulje</h2>
-      <p class="sub">Retter du kan plukke fra, når ugen skal planlægges.</p>
-      <div class="row">
-        <input class="field" id="poolInput" placeholder="Ny ret, fx lasagne" enterkeyhint="done" autocomplete="off">
+      <h2 id="poolTitle"></h2>
+      <p class="sub" id="poolSub"></p>
+      <div class="row" id="poolAddRow">
+        <input class="field" id="poolInput" placeholder="Ny madidé, fx lasagne" enterkeyhint="done" autocomplete="off">
         <button class="btn" id="poolAdd">Tilføj</button>
       </div>
-      <input class="search" id="poolSearch" type="search" placeholder="Søg i puljen" autocomplete="off">
+      <input class="search" id="poolSearch" type="search" placeholder="Søg" autocomplete="off">
+      <div class="chips" id="poolChips"></div>
       <ul class="poollist" id="poolList"></ul>
     </div>
   </main>
@@ -173,6 +210,15 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
         </div>
       </div>
       <div class="block">
+        <h3>Opskrifter fra Paprika</h3>
+        <p id="paprikaInfo"></p>
+        <div class="row">
+          <button class="btn" id="paprikaBtn">Importér fra Paprika</button>
+          <button class="btn ghost danger" id="paprikaRemove" hidden>Fjern opskrifter</button>
+        </div>
+        <input type="file" id="paprikaFile" hidden>
+      </div>
+      <div class="block">
         <h3>Overblik</h3>
         <div class="stat" id="stats"></div>
       </div>
@@ -192,7 +238,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
       </div>
       <div class="block">
         <h3>Slet alt</h3>
-        <p>Fjerner hele madplanen og idépuljen. Er synkronisering slået til, slettes det også på dine andre enheder.</p>
+        <p>Fjerner hele madplanen, idéerne og Paprika-listen. Er synkronisering slået til, slettes det også på dine andre enheder.</p>
         <button class="btn ghost danger" id="wipe">Slet alle data</button>
       </div>
     </div>
@@ -202,8 +248,10 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 <nav class="tabs"><div class="inner" role="tablist">
   <button class="tab" role="tab" data-tab="week" aria-selected="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uge</button>
-  <button class="tab" role="tab" data-tab="pool" aria-selected="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4"/></svg><span>Pulje <span class="badge" id="poolCount">0</span></span></button>
+  <button class="tab" role="tab" data-tab="ideas" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4"/></svg><span>Idéer <span class="badge" id="poolCount">0</span></span></button>
+  <button class="tab" role="tab" data-tab="paprika" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg><span>Paprika <span class="badge" id="recCount">0</span></span></button>
   <button class="tab" role="tab" data-tab="more" aria-selected="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>Data</button>
 </div></nav>
@@ -231,6 +279,10 @@ let drag = null;
 let sync = null;                // { token, gistId }
 let syncState = 'off', syncMsg = '';
 let pushTimer = null, syncBusy = false;
+let recipes = new Map();        // Paprika-opskrifter på denne enhed (uid -> opskrift)
+let poolFilter = 'all';
+let readerOpen = false, wakeLock = null, wantWake = false;
+const BOOK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg>';
 
 const $ = s => document.querySelector(s);
 const layer = $('#layer');
@@ -246,7 +298,8 @@ function rangeText(a,b){ return a.getMonth()===b.getMonth() ? `${a.getDate()}.�
 function dayLong(k){ const d = fromKey(k); return `${DAYS[(d.getDay()+6)%7].toLowerCase()} d. ${d.getDate()}. ${MONTHS[d.getMonth()]}`; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function norm(s){ return s.trim().toLowerCase(); }
-function inPool(text){ return state.pool.some(p => norm(p.text) === norm(text)); }
+function inPool(text, recipeUid){ return state.pool.some(p => recipeUid ? p.recipeUid === recipeUid : (!p.recipeUid && norm(p.text) === norm(text))); }
+function poolOf(kind){ return state.pool.filter(p => kind === 'paprika' ? p.recipeUid : !p.recipeUid); }
 
 /* ---------- lokal lagring ---------- */
 const hasClaudeStorage = !!(window.storage && typeof window.storage.get === 'function');
@@ -281,11 +334,20 @@ function undo(){ if (!undoSnap) return; const s = JSON.parse(undoSnap); state.da
 /* ---------- data ---------- */
 function dayItems(k){ return state.days[k] || (state.days[k] = []); }
 function findInDay(k,id){ const arr = state.days[k] || []; return [arr, arr.findIndex(x => x.id === id)]; }
-function addToDay(k, text){ text = text.trim(); if (!text) return; dayItems(k).push({ id: uid(), text }); }
-function addToPool(text){ text = text.trim(); if (!text || inPool(text)) return false; state.pool.unshift({ id: uid(), text }); return true; }
+function addToDay(k, text, recipeUid){ text = text.trim(); if (!text) return; const it = { id: uid(), text }; if (recipeUid) it.recipeUid = recipeUid; dayItems(k).push(it); }
+function addToPool(text, recipeUid, cats){
+  text = text.trim(); if (!text || inPool(text, recipeUid)) return false;
+  const it = { id: uid(), text }; if (recipeUid) it.recipeUid = recipeUid; if (cats && cats.length) it.cats = cats;
+  state.pool.unshift(it); return true;
+}
 function validData(o){ return o && typeof o === 'object' && o.days && typeof o.days === 'object' && Array.isArray(o.pool); }
 function cleanData(o){
-  const fix = x => ({ id: (typeof x.id === 'string' && x.id) ? x.id : uid(), text: x.text.trim() });
+  const fix = x => {
+    const it = { id: (typeof x.id === 'string' && x.id) ? x.id : uid(), text: x.text.trim() };
+    if (typeof x.recipeUid === 'string' && x.recipeUid) it.recipeUid = x.recipeUid;
+    if (Array.isArray(x.cats)) it.cats = x.cats.filter(c => typeof c === 'string');
+    return it;
+  };
   const ok = x => x && typeof x.text === 'string' && x.text.trim();
   const days = {};
   for (const [k, arr] of Object.entries(o.days || {})){
@@ -298,27 +360,41 @@ function cleanData(o){
 function mergeData(data){
   for (const [k, arr] of Object.entries(data.days)){
     const cur = dayItems(k);
-    for (const it of arr) if (!cur.some(c => norm(c.text) === norm(it.text))) cur.push({ id: uid(), text: it.text });
+    for (const it of arr) if (!cur.some(c => norm(c.text) === norm(it.text))) cur.push({ ...it, id: uid() });
   }
-  for (const p of data.pool.slice().reverse()) addToPool(p.text);
+  for (const p of data.pool.slice().reverse()) addToPool(p.text, p.recipeUid, p.cats);
 }
 function countItems(d){ return Object.values(d.days).reduce((n,a) => n + a.length, 0); }
 
 /* ---------- visning ---------- */
 function render(){
   $('#view-week').hidden = tab !== 'week';
-  $('#view-pool').hidden = tab !== 'pool';
+  $('#view-pool').hidden = tab !== 'ideas' && tab !== 'paprika';
   $('#view-more').hidden = tab !== 'more';
   $('#weeknav').hidden = tab !== 'week';
   $('#title').textContent = tab === 'more' ? 'Data' : 'Madplan';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
-  $('#poolCount').textContent = state.pool.length;
+  $('#poolCount').textContent = poolOf('ideas').length;
+  $('#recCount').textContent = poolOf('paprika').length;
   if (tab === 'week') renderWeek();
-  if (tab === 'pool') renderPool();
+  if (tab === 'ideas' || tab === 'paprika') renderPool();
   if (tab === 'more') renderMore();
   renderSync();
 }
 
+function dishHTML(it, k){
+  const r = it.recipeUid ? recipes.get(it.recipeUid) : null;
+  const thumb = r ? `<button class="rthumb" data-act="openRecipe" data-uid="${esc(r.uid)}" aria-label="Åbn opskriften">${r.hasPhoto ? `<img data-thumb="${esc(r.uid)}" alt="">` : BOOK}</button>` : '';
+  return `<li><div class="dish${r ? ' has-thumb' : ''}" role="button" tabindex="0" data-act="dish" data-day="${k}" data-id="${it.id}">${thumb}<span>${esc(it.text)}</span></div></li>`;
+}
+function fillThumbs(root){
+  root.querySelectorAll('img[data-thumb]:not([src])').forEach(async img => {
+    const u = await imageURL(img.dataset.thumb, 'thumb');
+    if (u) img.src = u;
+    else if (img.parentElement && img.parentElement.classList.contains('rthumb')) img.outerHTML = BOOK;
+    else img.remove();
+  });
+}
 function renderWeek(){
   const end = addDays(weekStart, 6);
   $('#weekLabel').textContent = 'Uge ' + isoWeek(weekStart);
@@ -330,15 +406,16 @@ function renderWeek(){
     html += `<li class="day${k===today?' today':''}" data-day="${k}">
       <div class="dlabel"><span class="dn">${SHORT[i]}</span><span class="dd">${d.getDate()}. ${MONTHS[d.getMonth()]}</span></div>
       <div class="dbody">
-        ${items.length ? `<ul class="dishes">${items.map(it => `<li><button class="dish" data-act="dish" data-day="${k}" data-id="${it.id}">${esc(it.text)}</button></li>`).join('')}</ul>`
+        ${items.length ? `<ul class="dishes">${items.map(it => dishHTML(it, k)).join('')}</ul>`
           : (addingDay === k ? '' : `<button class="empty" data-act="add" data-day="${k}">Tryk for at tilføje</button>`)}
         ${addingDay === k ? `<div class="adder"><input id="addInput" placeholder="Hvad skal I spise?" enterkeyhint="done" autocomplete="off" data-day="${k}"><button class="btn" data-act="addSave" data-day="${k}">Tilføj</button></div>` : ''}
-        ${addingDay !== k ? `<div class="dtools">${items.length ? `<button class="tool" data-act="add" data-day="${k}">+ Tilføj</button>` : ''}<button class="tool" data-act="fromPool" data-day="${k}">Fra puljen</button></div>` : ''}
+        ${addingDay !== k ? `<div class="dtools">${items.length ? `<button class="tool" data-act="add" data-day="${k}">+ Tilføj</button>` : ''}<button class="tool" data-act="fromPool" data-kind="ideas" data-day="${k}">Fra idéer</button><button class="tool" data-act="fromPool" data-kind="paprika" data-day="${k}">Fra Paprika</button></div>` : ''}
       </div></li>`;
   }
   html += `<li class="hint">Hold fingeren på en ret, og træk den over på en anden ret for at bytte dem om. Slip den på en tom dag for at flytte den dertil. Træk til pilene øverst for at skifte uge.</li>`;
   $('#week').innerHTML = html;
   if (drag){ const src = document.querySelector(`.dish[data-id="${drag.id}"]`); if (src) src.classList.add('dragging'); }
+  fillThumbs($('#week'));
   const inp = $('#addInput');
   if (inp){
     inp.focus();
@@ -354,19 +431,35 @@ function renderWeek(){
 }
 
 function renderPool(){
+  const isRec = tab === 'paprika', pool = poolOf(tab);
+  $('#poolTitle').textContent = isRec ? 'Paprika-opskrifter' : 'Madidéer';
+  $('#poolSub').textContent = isRec ? 'Dine importerede opskrifter. Tryk på en for at åbne den.' : 'Dine egne idéer, uden opskrift.';
+  $('#poolAddRow').hidden = isRec;
+  const cats = [...new Set(pool.flatMap(p => p.cats || []))].sort((a,b) => a.localeCompare(b, 'da'));
+  const chips = [['all','Alle'], ...cats.map(c => ['c:' + c, c])];
+  if (!chips.some(c => c[0] === poolFilter)) poolFilter = 'all';
+  $('#poolChips').innerHTML = chips.length > 1 ? chips.map(([v,l]) => `<button class="chip" data-chip="${esc(v)}" aria-pressed="${v === poolFilter}">${esc(l)}</button>`).join('') : '';
   const q = norm($('#poolSearch').value || '');
-  const items = state.pool.filter(p => !q || norm(p.text).includes(q));
+  const items = pool.filter(p => (!q || norm(p.text).includes(q)) && (poolFilter === 'all' || (p.cats || []).includes(poolFilter.slice(2))));
   $('#poolList').innerHTML = items.length
-    ? items.map(p => `<li><button class="dish" data-act="poolItem" data-id="${p.id}">${esc(p.text)}</button></li>`).join('')
-    : `<li class="hint" style="grid-column:1/-1">${state.pool.length ? 'Ingen retter matcher søgningen.' : 'Puljen er tom. Skriv en ret ovenfor for at komme i gang.'}</li>`;
+    ? items.map(p => {
+        const r = p.recipeUid ? recipes.get(p.recipeUid) : null;
+        return `<li><div class="card" role="button" tabindex="0" data-act="poolItem" data-id="${p.id}">${r && r.hasPhoto ? `<img data-thumb="${esc(r.uid)}" alt="">` : ''}<span>${esc(p.text)}</span>${r && !r.hasPhoto ? '<span class="tag">Opskrift</span>' : ''}</div></li>`;
+      }).join('')
+    : `<li class="hint" style="grid-column:1/-1">${pool.length ? 'Ingen retter matcher.' : isRec ? 'Ingen opskrifter endnu. Importér din Paprika-fil under Data.' : 'Ingen idéer endnu. Skriv den første ovenfor.'}</li>`;
+  fillThumbs($('#poolList'));
 }
 
 function renderMore(){
-  $('#stats').innerHTML = `<div><b>${countItems(state)}</b><span>planlagte retter</span></div><div><b>${state.pool.length}</b><span>idéer i puljen</span></div>`;
+  $('#stats').innerHTML = `<div><b>${countItems(state)}</b><span>planlagte retter</span></div><div><b>${poolOf('ideas').length}</b><span>madidéer</span></div><div><b>${poolOf('paprika').length}</b><span>Paprika-opskrifter</span></div>`;
   const last = state.meta && state.meta.lastExport;
   $('#exportInfo').textContent = 'Gem alle dine data som en fil, fx som ekstra sikkerhedskopi. ' +
     (last ? `Sidst eksporteret ${new Date(last).toLocaleDateString('da-DK')}.` : 'Du har ikke eksporteret endnu.');
   $('#exportShare').hidden = !canShareFiles();
+  $('#paprikaInfo').textContent = recipes.size
+    ? `${recipes.size} opskrifter er gemt på denne enhed. Importér en ny eksport fra Paprika for at få nye eller ændrede opskrifter med.`
+    : 'Eksportér dine opskrifter i Paprika under Indstillinger → Import/Export → Paprika Recipe Format, og vælg filen her. Opskrifter og billeder gemmes på denne enhed, så importér filen både på telefon og pc.';
+  $('#paprikaRemove').hidden = !recipes.size;
 }
 
 const SYNC_LABEL = { off: '', ok: 'Synkroniseret', busy: 'Synkroniserer…', offline: 'Offline', error: 'Synk-fejl' };
@@ -429,10 +522,11 @@ function dayPicker(title, onPick){
   };
   draw();
 }
-function poolPicker(k){
-  if (!state.pool.length){ toast('Puljen er tom. Tilføj idéer under Pulje.'); return; }
+function poolPicker(k, kind){
+  const pool = poolOf(kind);
+  if (!pool.length){ toast(kind === 'paprika' ? 'Ingen opskrifter endnu. Importér din Paprika-fil under Data.' : 'Ingen idéer endnu. Tilføj dem under Idéer.'); return; }
   const draw = (q='') => {
-    const items = state.pool.filter(p => !q || norm(p.text).includes(norm(q)));
+    const items = pool.filter(p => !q || norm(p.text).includes(norm(q)));
     const sheet = overlay(`<h3>Vælg til ${esc(dayLong(k))}</h3>
       <div class="row"><input class="search" id="ppSearch" type="search" placeholder="Søg" value="${esc(q)}" style="margin:0 0 10px" autocomplete="off"><button class="btn ghost" id="ppRand" style="margin-bottom:10px">Tilfældig</button></div>
       <div id="ppList">${items.map(p => `<button class="act" data-id="${p.id}">${esc(p.text)}</button>`).join('') || '<p class="hint">Ingen match.</p>'}</div>
@@ -442,10 +536,10 @@ function poolPicker(k){
     sheet.querySelector('#ppCancel').onclick = closeLayer;
     sheet.querySelector('#ppRand').onclick = () => {
       const pick = items[Math.floor(Math.random() * items.length)];
-      if (!pick) return; closeLayer(); addToDay(k, pick.text); commit(); toast(`${pick.text} er lagt på ${dayLong(k)}`);
+      if (!pick) return; closeLayer(); addToDay(k, pick.text, pick.recipeUid); commit(); toast(`${pick.text} er lagt på ${dayLong(k)}`);
     };
     sheet.querySelectorAll('#ppList .act').forEach(b => b.onclick = () => {
-      const p = state.pool.find(x => x.id === b.dataset.id); closeLayer(); if (p){ addToDay(k, p.text); commit(); }
+      const p = state.pool.find(x => x.id === b.dataset.id); closeLayer(); if (p){ addToDay(k, p.text, p.recipeUid); commit(); }
     });
   };
   draw();
@@ -455,30 +549,35 @@ function poolPicker(k){
 function dishMenu(k, id){
   const [arr, i] = findInDay(k, id); if (i < 0) return;
   const item = arr[i];
-  const acts = [
+  const acts = [];
+  if (item.recipeUid) acts.push({ label: 'Åbn opskrift', fn: () => openReader(item.recipeUid) });
+  acts.push(
     { label: 'Rediger', fn: () => editSheet('Rediger ret', item.text, v => { item.text = v; commit(); }) },
     { label: 'Flyt til en anden dag', fn: () => dayPicker(`Flyt “${item.text}” til`, nk => {
         const [a, j] = findInDay(k, id); if (j < 0) return; const [it] = a.splice(j, 1); dayItems(nk).push(it); commit(); toast(`Flyttet til ${dayLong(nk)}`);
       }) },
-    { label: 'Kopiér til en anden dag', fn: () => dayPicker(`Kopiér “${item.text}” til`, nk => { addToDay(nk, item.text); commit(); toast(`Kopieret til ${dayLong(nk)}`); }) },
-  ];
+    { label: 'Kopiér til en anden dag', fn: () => dayPicker(`Kopiér “${item.text}” til`, nk => { addToDay(nk, item.text, item.recipeUid); commit(); toast(`Kopieret til ${dayLong(nk)}`); }) },
+  );
   if (i > 0) acts.push({ label: 'Flyt op', fn: () => { [arr[i-1], arr[i]] = [arr[i], arr[i-1]]; commit(); } });
   if (i < arr.length - 1) acts.push({ label: 'Flyt ned', fn: () => { [arr[i+1], arr[i]] = [arr[i], arr[i+1]]; commit(); } });
-  if (!inPool(item.text)) acts.push({ label: 'Gem også i puljen', fn: () => { addToPool(item.text); commit(); toast('Gemt i puljen'); } });
-  acts.push({ label: 'Flyt tilbage til puljen', fn: () => { snapshot(); arr.splice(arr.indexOf(item), 1); addToPool(item.text); commit(); toast('Flyttet til puljen', true); } });
+  if (!inPool(item.text, item.recipeUid)) acts.push({ label: item.recipeUid ? 'Gem også under Paprika' : 'Gem også i idéer', fn: () => { addToPool(item.text, item.recipeUid); commit(); toast(item.recipeUid ? 'Gemt under Paprika' : 'Gemt i idéer'); } });
+  acts.push({ label: item.recipeUid ? 'Flyt tilbage til Paprika' : 'Flyt tilbage til idéer', fn: () => { snapshot(); arr.splice(arr.indexOf(item), 1); addToPool(item.text, item.recipeUid); commit(); toast(item.recipeUid ? 'Flyttet til Paprika' : 'Flyttet til idéer', true); } });
   acts.push({ label: 'Slet', danger: true, fn: () => { snapshot(); arr.splice(arr.indexOf(item), 1); commit(); toast('Retten er slettet', true); } });
   actionSheet(item.text, dayLong(k), acts);
 }
 function poolMenu(id){
   const p = state.pool.find(x => x.id === id); if (!p) return;
-  actionSheet(p.text, 'Idépulje', [
-    { label: 'Læg på en dag', fn: () => dayPicker(`Læg “${p.text}” på`, k => { addToDay(k, p.text); commit(); toast(`Lagt på ${dayLong(k)}`); }) },
-    { label: 'Læg på en dag og fjern fra puljen', fn: () => dayPicker(`Læg “${p.text}” på`, k => {
-        addToDay(k, p.text); state.pool = state.pool.filter(x => x.id !== id); commit(); toast(`Lagt på ${dayLong(k)}`);
+  const acts = [];
+  if (p.recipeUid && !readerOpen) acts.push({ label: 'Åbn opskrift', fn: () => openReader(p.recipeUid, p.id) });
+  acts.push(
+    { label: 'Læg på en dag', fn: () => dayPicker(`Læg “${p.text}” på`, k => { addToDay(k, p.text, p.recipeUid); commit(); toast(`Lagt på ${dayLong(k)}`); }) },
+    { label: 'Læg på en dag og fjern herfra', fn: () => dayPicker(`Læg “${p.text}” på`, k => {
+        addToDay(k, p.text, p.recipeUid); state.pool = state.pool.filter(x => x.id !== id); closeReader(); commit(); toast(`Lagt på ${dayLong(k)}`);
       }) },
-    { label: 'Rediger', fn: () => editSheet('Rediger idé', p.text, v => { p.text = v; commit(); }) },
-    { label: 'Slet', danger: true, fn: () => { snapshot(); state.pool = state.pool.filter(x => x.id !== id); commit(); toast('Idéen er slettet', true); } },
-  ]);
+    { label: 'Rediger navn', fn: () => editSheet('Rediger navn', p.text, v => { p.text = v; commit(); }) },
+    { label: 'Fjern', danger: true, fn: () => { snapshot(); state.pool = state.pool.filter(x => x.id !== id); closeReader(); commit(); toast('Fjernet', true); } },
+  );
+  actionSheet(p.text, p.recipeUid ? 'Paprika-opskrift' : 'Madidé', acts);
 }
 
 /* ---------- toast ---------- */
@@ -639,6 +738,229 @@ async function disconnect(){
   toast('Synkronisering er slået fra på denne enhed. Dine data ligger stadig her og i skyen.');
 }
 
+/* ---------- opskriftsbibliotek (IndexedDB) ---------- */
+let dbp = null;
+function db(){
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('madplan', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('recipes', { keyPath: 'uid' }); d.createObjectStore('images'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+function idbReq(r){ return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(store, key){ const d = await db(); return idbReq(d.transaction(store).objectStore(store).get(key)); }
+async function idbGetAll(store){ const d = await db(); return idbReq(d.transaction(store).objectStore(store).getAll()); }
+async function idbPutRecipe(r, imgs){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(['recipes','images'], 'readwrite');
+    tx.objectStore('recipes').put(r);
+    if (imgs) tx.objectStore('images').put(imgs, r.uid);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+  });
+}
+async function idbClear(){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(['recipes','images'], 'readwrite');
+    tx.objectStore('recipes').clear(); tx.objectStore('images').clear();
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+const imgCache = new Map();
+function imageURL(ruid, kind){
+  const key = ruid + ':' + kind;
+  if (!imgCache.has(key)) imgCache.set(key, idbGet('images', ruid).then(rec => rec && rec[kind] ? URL.createObjectURL(rec[kind]) : null).catch(() => null));
+  return imgCache.get(key);
+}
+function dropImageCache(ruid){
+  for (const kind of ['thumb','full']){ const k = ruid + ':' + kind; const pr = imgCache.get(k); if (pr) pr.then(u => u && URL.revokeObjectURL(u)); imgCache.delete(k); }
+}
+
+/* ---------- Paprika-import ---------- */
+async function inflate(bytes, fmt){
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(fmt));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function zipEntries(buf){
+  const v = new DataView(buf); let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--){ if (v.getUint32(i, true) === 0x06054b50){ eocd = i; break; } }
+  if (eocd < 0) throw new Error('Ikke en zip-fil');
+  const count = v.getUint16(eocd + 10, true); let p = v.getUint32(eocd + 16, true);
+  const out = [], dec = new TextDecoder();
+  for (let n = 0; n < count; n++){
+    if (v.getUint32(p, true) !== 0x02014b50) break;
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true);
+    const nlen = v.getUint16(p + 28, true), elen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true), lho = v.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nlen));
+    if (!name.endsWith('/')) out.push({ name, method, csize, lho });
+    p += 46 + nlen + elen + clen;
+  }
+  return out;
+}
+async function zipEntryData(buf, e){
+  const v = new DataView(buf);
+  const start = e.lho + 30 + v.getUint16(e.lho + 26, true) + v.getUint16(e.lho + 28, true);
+  const raw = new Uint8Array(buf, start, e.csize);
+  if (e.method === 0) return raw;
+  if (e.method === 8) return inflate(raw, 'deflate-raw');
+  throw new Error('Ukendt komprimering');
+}
+const UUIDISH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function str(x){ return typeof x === 'string' ? x.trim() : (typeof x === 'number' ? String(x) : ''); }
+function normRecipe(r){
+  return {
+    uid: str(r.uid) || uid(), name: str(r.name) || 'Uden navn',
+    description: str(r.description), ingredients: str(r.ingredients), directions: str(r.directions), notes: str(r.notes),
+    servings: str(r.servings), prep: str(r.prep_time), cook: str(r.cook_time), total: str(r.total_time),
+    source: str(r.source), url: str(r.source_url), nutrition: str(r.nutritional_info),
+    rating: Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0))),
+    cats: (Array.isArray(r.categories) ? r.categories : []).map(c => typeof c === 'string' ? c.trim() : str(c && c.name)).filter(c => c && !UUIDISH.test(c)),
+    hasPhoto: false
+  };
+}
+function scaleImage(bmp, max, q){
+  const f = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * f)); c.height = Math.max(1, Math.round(bmp.height * f));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(b => res(b), 'image/jpeg', q));
+}
+async function makeImages(b64){
+  try {
+    const bin = atob(b64.replace(/^data:[^,]+,/, '').replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'image/jpeg' });
+    try {
+      const bmp = await createImageBitmap(blob);
+      const full = await scaleImage(bmp, 1100, 0.8), thumb = await scaleImage(bmp, 260, 0.72);
+      if (bmp.close) bmp.close();
+      return { full: full || blob, thumb: thumb || blob };
+    } catch(e){ return { full: blob, thumb: blob }; }
+  } catch(e){ return null; }
+}
+function linkRecipes(list){
+  const added = [];
+  for (const r of list){
+    const p = state.pool.find(x => x.recipeUid === r.uid);
+    if (p){ if (r.cats.length) p.cats = r.cats; else delete p.cats; }
+    else { const it = { id: uid(), text: r.name, recipeUid: r.uid }; if (r.cats.length) it.cats = r.cats; added.push(it); }
+    for (const arr of Object.values(state.days)) for (const it of arr) if (!it.recipeUid && norm(it.text) === norm(r.name)) it.recipeUid = r.uid;
+  }
+  added.sort((a,b) => a.text.localeCompare(b.text, 'da'));
+  state.pool.push(...added);
+}
+async function importPaprika(file){
+  if (typeof DecompressionStream === 'undefined'){ toast('Din browser kan ikke læse Paprika-filer. Opdater Chrome og prøv igen.'); return; }
+  overlay(`<h3>Importerer fra Paprika</h3><p class="sub" id="impProg">Læser filen…</p>`, false);
+  const prog = t => { const el = $('#impProg'); if (el) el.textContent = t; };
+  try {
+    await db();
+    const buf = await file.arrayBuffer();
+    const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    const getters = (head[0] === 0x50 && head[1] === 0x4b)
+      ? zipEntries(buf).map(e => () => zipEntryData(buf, e))
+      : [async () => new Uint8Array(buf)];
+    const imported = [];
+    for (let n = 0; n < getters.length; n++){
+      prog(`Opskrift ${n + 1} af ${getters.length}…`);
+      try {
+        let bytes = await getters[n]();
+        if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await inflate(bytes, 'gzip');
+        const raw = JSON.parse(new TextDecoder().decode(bytes));
+        if (!raw || typeof raw !== 'object' || !raw.name) continue;
+        const r = normRecipe(raw);
+        const b64 = raw.photo_data || (Array.isArray(raw.photos) && raw.photos[0] && raw.photos[0].data);
+        const imgs = b64 ? await makeImages(b64) : null;
+        r.hasPhoto = !!imgs;
+        await idbPutRecipe(r, imgs);
+        dropImageCache(r.uid);
+        recipes.set(r.uid, r);
+        imported.push(r);
+      } catch(e){ console.warn('Opskrift sprunget over', e); }
+    }
+    closeLayer();
+    if (!imported.length){ toast('Fandt ingen opskrifter i filen. Vælg den .paprikarecipes-fil, du har eksporteret.'); return; }
+    linkRecipes(imported);
+    commit();
+    toast(`${imported.length} opskrifter er importeret`);
+  } catch(e){
+    closeLayer();
+    toast('Filen kunne ikke læses. Vælg den .paprikarecipes-fil, du har eksporteret fra Paprika.');
+  }
+}
+function removeLibrary(){
+  actionSheet('Fjern opskrifterne fra denne enhed?', 'Opskrifter og billeder slettes her. Du kan altid importere dem igen fra Paprika.', [
+    { label: 'Fjern opskrifter, behold navnene under Paprika', fn: () => doRemoveLibrary(false) },
+    { label: 'Fjern også navnene (på alle dine enheder)', danger: true, fn: () => doRemoveLibrary(true) },
+  ]);
+}
+async function doRemoveLibrary(alsoPool){
+  try { await idbClear(); } catch(e){}
+  for (const u of recipes.keys()) dropImageCache(u);
+  recipes.clear();
+  if (alsoPool){ state.pool = state.pool.filter(p => !p.recipeUid); commit(); } else render();
+  toast('Opskrifterne er fjernet fra denne enhed');
+}
+
+/* ---------- opskriftsvisning ---------- */
+function lines(t){ return t.split(/\r?\n/).map(x => x.trim()).filter(Boolean); }
+async function openReader(ruid, poolId){
+  const r = recipes.get(ruid);
+  if (!r){ toast('Opskriften er ikke importeret på denne enhed. Importér din Paprika-fil under Data.'); return; }
+  closeReader();
+  const meta = [r.servings && `Portioner: ${r.servings}`, r.prep && `Forberedelse: ${r.prep}`, r.cook && `Tilberedning: ${r.cook}`, r.total && `I alt: ${r.total}`].filter(Boolean);
+  const el = document.createElement('div');
+  el.className = 'reader'; el.id = 'reader'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', r.name);
+  el.innerHTML = `
+    <div class="rhead"><button class="pill" id="rBack">‹ Tilbage</button>${'wakeLock' in navigator ? `<button class="pill" id="rWake" aria-pressed="${wantWake}">Hold skærmen tændt</button>` : ''}</div>
+    <div class="rinner">
+      ${r.hasPhoto ? '<img class="rimg" id="rImg" alt="">' : ''}
+      <div class="rbody">
+        <h2>${esc(r.name)}</h2>
+        ${r.rating ? `<div class="stars" aria-label="${r.rating} af 5 stjerner">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>` : ''}
+        ${meta.length ? `<div class="meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
+        ${r.cats.length ? `<div class="meta">${r.cats.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+        <div class="row" style="margin:16px 0 4px;flex-wrap:wrap"><button class="btn" id="rPlan">Læg på en dag</button>${poolId ? '<button class="btn ghost" id="rMore">Flere valg</button>' : ''}</div>
+        ${r.description ? `<h3>Beskrivelse</h3>${lines(r.description).map(l => `<p>${esc(l)}</p>`).join('')}` : ''}
+        ${r.ingredients ? `<h3>Ingredienser</h3><ul class="ing">${lines(r.ingredients).map(l => /:$/.test(l) ? `<li class="ihead">${esc(l)}</li>` : `<li><button class="ingb">${esc(l)}</button></li>`).join('')}</ul>` : ''}
+        ${r.directions ? `<h3>Fremgangsmåde</h3><ol class="steps">${lines(r.directions).map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}
+        ${r.notes ? `<h3>Noter</h3>${lines(r.notes).map(l => `<p>${esc(l)}</p>`).join('')}` : ''}
+        ${r.nutrition ? `<h3>Næringsindhold</h3><p class="pre">${esc(r.nutrition)}</p>` : ''}
+        ${/^https?:\/\//i.test(r.url) ? `<p style="margin-top:20px"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source || 'Åbn den originale opskrift')}</a></p>` : (r.source ? `<p class="muted" style="margin-top:20px">Kilde: ${esc(r.source)}</p>` : '')}
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  readerOpen = true;
+  history.pushState({ reader: 1 }, '');
+  el.querySelector('#rBack').onclick = () => closeReader();
+  el.querySelector('#rPlan').onclick = () => dayPicker(`Læg “${r.name}” på`, k => { addToDay(k, r.name, r.uid); commit(); toast(`Lagt på ${dayLong(k)}`); });
+  const more = el.querySelector('#rMore'); if (more) more.onclick = () => poolMenu(poolId);
+  el.querySelectorAll('.ingb').forEach(b => b.onclick = () => b.classList.toggle('done'));
+  const wake = el.querySelector('#rWake');
+  if (wake) wake.onclick = async () => { wantWake = !wantWake; wake.setAttribute('aria-pressed', wantWake); if (wantWake) requestWake(); else releaseWake(); };
+  if (wantWake) requestWake();
+  if (r.hasPhoto){
+    const u = await imageURL(r.uid, 'full');
+    const im = el.querySelector('#rImg');
+    if (im){ if (u) im.src = u; else im.remove(); }
+  }
+}
+function closeReader(fromPop){
+  if (!readerOpen) return;
+  readerOpen = false;
+  const el = $('#reader'); if (el) el.remove();
+  document.body.style.overflow = '';
+  releaseWake();
+  if (!fromPop) history.back();
+}
+async function requestWake(){ try { if (!wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } catch(e){ wakeLock = null; } }
+function releaseWake(){ if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; } }
+
 /* ---------- drag & drop: byt retter ---------- */
 function pressStart(x, y, el, isMouse){
   cancelPress();
@@ -658,7 +980,7 @@ function beginDrag(x, y){
   if (!press) return;
   const el = press.el, r = el.getBoundingClientRect();
   const ghost = el.cloneNode(true);
-  ghost.className = 'dish ghost';
+  ghost.classList.add('ghost');
   ghost.style.width = r.width + 'px';
   document.body.appendChild(ghost);
   drag = { day: press.day, id: press.id, ghost, offX: x - r.left, offY: y - r.top, x, y, target: undefined, targetId: null, weekBtn: null, weekTimer: null };
@@ -767,14 +1089,19 @@ function pressEnd(){
 document.addEventListener('click', e => {
   if (suppressClick){ suppressClick = false; e.preventDefault(); return; }
   const t = e.target.closest('[data-act],[data-tab]'); if (!t || layer.contains(t)) return;
-  if (t.dataset.tab){ tab = t.dataset.tab; addingDay = null; render(); window.scrollTo(0,0); return; }
+  if (t.dataset.tab){ tab = t.dataset.tab; addingDay = null; poolFilter = 'all'; $('#poolSearch').value = ''; render(); window.scrollTo(0,0); return; }
   const k = t.dataset.day;
   switch (t.dataset.act){
     case 'add': addingDay = k; render(); break;
     case 'addSave': { const inp = $('#addInput'); addToDay(k, inp ? inp.value : ''); addingDay = null; commit(); break; }
-    case 'fromPool': poolPicker(k); break;
+    case 'fromPool': poolPicker(k, t.dataset.kind); break;
     case 'dish': dishMenu(k, t.dataset.id); break;
-    case 'poolItem': poolMenu(t.dataset.id); break;
+    case 'poolItem': {
+      const p = state.pool.find(x => x.id === t.dataset.id);
+      if (p && p.recipeUid && recipes.has(p.recipeUid)) openReader(p.recipeUid, p.id); else poolMenu(t.dataset.id);
+      break;
+    }
+    case 'openRecipe': openReader(t.dataset.uid); break;
   }
 });
 $('#prevWeek').onclick = () => { weekStart = addDays(weekStart, -7); addingDay = null; render(); };
@@ -783,7 +1110,7 @@ $('#thisWeek').onclick = () => { weekStart = startOfWeek(new Date()); addingDay 
 
 const poolAdd = () => {
   const inp = $('#poolInput'); const v = inp.value.trim(); if (!v) return;
-  if (!addToPool(v)){ toast('Den ret er allerede i puljen'); return; }
+  if (!addToPool(v)){ toast('Den idé har du allerede'); return; }
   inp.value = ''; commit(); inp.focus();
 };
 $('#poolAdd').onclick = poolAdd;
@@ -794,7 +1121,7 @@ $('#exportDownload').onclick = downloadExport;
 $('#exportShare').onclick = shareExport;
 $('#importBtn').onclick = () => $('#importFile').click();
 $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) handleImportFile(f); e.target.value = ''; });
-$('#wipe').onclick = () => actionSheet('Slet alle data?', 'Madplanen og idépuljen fjernes.', [
+$('#wipe').onclick = () => actionSheet('Slet alle data?', 'Madplanen, idéerne og Paprika-listen fjernes.', [
   { label: 'Ja, slet alt', danger: true, fn: () => { snapshot(); state.days = {}; state.pool = []; commit(); toast('Alle data er slettet', true); } },
 ]);
 
@@ -802,6 +1129,14 @@ $('#connectBtn').onclick = () => { localBeforeMerge = { days: JSON.parse(JSON.st
 $('#tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#connectBtn').click(); } });
 $('#syncNow').onclick = () => { if (pushTimer) push(); else pull(); };
 $('#disconnect').onclick = disconnect;
+$('#paprikaBtn').onclick = () => $('#paprikaFile').click();
+$('#paprikaFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importPaprika(f); e.target.value = ''; });
+$('#paprikaRemove').onclick = removeLibrary;
+$('#poolChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; poolFilter = c.dataset.chip; renderPool(); });
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }
+});
+window.addEventListener('popstate', () => { if (readerOpen) closeReader(true); else if (layer.innerHTML) closeLayer(); });
 
 const weekList = $('#week');
 weekList.addEventListener('touchstart', e => {
@@ -836,7 +1171,7 @@ wv.addEventListener('touchend', e => {
 
 /* Hent ændringer fra andre enheder, når appen åbnes eller er i brug */
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') pull();
+  if (document.visibilityState === 'visible'){ pull(); if (readerOpen && wantWake) requestWake(); }
   else if (pushTimer) push();
 });
 window.addEventListener('online', () => pull());
@@ -859,6 +1194,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     state = { version: 1, days: saved.days || {}, pool: saved.pool || [], meta: saved.meta || {} };
   }
   try { const s = await kvGet(SYNC_KEY); if (s){ sync = JSON.parse(s); syncState = 'ok'; } } catch(e){}
+  try { (await idbGetAll('recipes')).forEach(r => recipes.set(r.uid, r)); } catch(e){}
   render();
   if (sync) pull();
 })();
