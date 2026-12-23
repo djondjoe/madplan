@@ -148,7 +148,7 @@ button{cursor:pointer}
 /* Drag & drop */
 .dish.dragging{opacity:.3}
 .dish.swap{border:2px dashed var(--blue);background:var(--blue-soft)}
-.ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;margin:0;border-color:var(--blue);box-shadow:var(--shadow)}
+.drag-ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;margin:0;border-color:var(--blue);box-shadow:var(--shadow)}
 .day.drop{background:var(--blue-soft)}
 body.is-dragging{user-select:none;-webkit-user-select:none}
 .is-dragging .round{border-color:var(--blue);border-width:2px}
@@ -996,7 +996,7 @@ function beginDrag(x, y){
   if (!press) return;
   const el = press.el, r = el.getBoundingClientRect();
   const ghost = el.cloneNode(true);
-  ghost.classList.add('ghost');
+  ghost.classList.add("drag-ghost");
   ghost.style.width = r.width + 'px';
   document.body.appendChild(ghost);
   drag = { day: press.day, id: press.id, ghost, offX: x - r.left, offY: y - r.top, x, y, target: undefined, targetId: null, weekBtn: null, weekTimer: null };
