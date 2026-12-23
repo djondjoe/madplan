@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-title" content="Madplan">
 <meta name="theme-color" content="#23408e">
 <title>Madplan</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323408e'/%3E%3Ccircle cx='32' cy='34' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='34' r='7' fill='%23f2c94c'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{
   color-scheme: light;
@@ -1194,14 +1196,6 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => pull());
 setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 30000);
 
-/* Manifest, så den kan føjes til startskærmen */
-try {
-  const icon = document.querySelector('link[rel=icon]').href;
-  const manifest = { name: 'Madplan', short_name: 'Madplan', start_url: location.href.split('#')[0], display: 'standalone', background_color: '#f7f9fd', theme_color: '#23408e', icons: [{ src: icon, sizes: 'any', type: 'image/svg+xml' }] };
-  const link = document.createElement('link'); link.rel = 'manifest';
-  link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
-  document.head.appendChild(link);
-} catch(e){}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ---------- start ---------- */
