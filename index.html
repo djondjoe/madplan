@@ -110,20 +110,37 @@ button{cursor:pointer}
 .pickday span{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
 .pickday.today b::after{content:" ●";color:var(--butter)}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;background:#2e2e2e;color:var(--ink);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);max-width:92vw;animation:fade .15s ease}
+.toast{position:fixed;width:max-content;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;background:#2e2e2e;color:var(--ink);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);max-width:92vw;animation:fade .15s ease}
 .toast button{background:none;border:none;color:var(--butter);font-weight:800}
 
-/* Ugeplan: retten er tydeligst, alt andet er dæmpet */
-.week .dish{background:#222;border-color:#3a3a3a;font-size:1.25rem;font-weight:700;line-height:1.25;padding:12px 14px}
-.week .dish.has-thumb{padding:7px 14px 7px 7px}
-.week .rthumb{width:48px;height:48px}
+/* Ugeplan: alle 7 dage på én skærm, retten er tydeligst */
+.week{padding:0}
+.week .day{grid-template-columns:50px 1fr;gap:8px;padding:5px 12px 3px}
+.week .dishes{gap:4px}
+.week .dish{background:#222;border-color:#3a3a3a;border-radius:10px;font-size:1.08rem;font-weight:700;line-height:1.25;padding:6px 11px;min-height:37px}
+.week .dish.has-thumb{padding:2px 11px 2px 2px;gap:9px}
+.week .rthumb{width:32px;height:32px}
 .week .dish.swap{border:2px dashed var(--butter)}
-.week .dlabel .dn{font-size:1rem;font-weight:700;color:#b8b8b8}
-.week .dlabel .dd{font-size:.78rem}
+.week .dlabel .dn{font-size:.95rem;font-weight:700;color:#b8b8b8}
+.week .dlabel .dd{font-size:.72rem;margin-top:0;white-space:nowrap}
 .week .today .dlabel .dn{color:var(--butter)}
-.week .tool{color:#7d7d7d;font-weight:500;font-size:.8rem;padding:6px 2px}
-.week .dtools{margin-top:4px}
-.week .empty{border:none;padding:4px 2px;font-size:.9rem;color:#7d7d7d}
+.week .dtools{margin-top:0;gap:0 16px}
+.week .tool{color:#7d7d7d;font-weight:500;font-size:.78rem;line-height:1.2;padding:5px 2px}
+.week .empty{display:flex;align-items:center;width:100%;min-height:37px;border:1px dashed #333;border-radius:10px;padding:6px 11px;font-size:.88rem;line-height:1.25;color:#7d7d7d}
+.is-dragging .week .empty{border-color:#6a6a6a}
+.is-dragging .week .day.drop .empty{border:2px dashed var(--butter);font-size:0}
+.is-dragging .week .day.drop .empty::after{content:"Slip her";font-size:.95rem;font-weight:700;color:var(--butter)}
+.top.compact{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+.compact h1{display:none}
+.compact .weeknav{flex:1;order:-1;margin:0}
+.compact .round{width:38px;height:38px}
+.compact .wk b{font-size:1rem;line-height:1.2}
+.compact .wk span{display:block;font-size:.78rem;line-height:1.2}
+.compact .sync{font-size:0;padding:10px 4px}
+.compact .sync::before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:currentColor}
+.tabs .tab{padding:6px 4px 7px;font-size:.75rem;gap:0}
+.tabs .tab svg{width:22px;height:22px}
+.app{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 
 /* Opskriftsvisning */
 .reader{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;animation:fade .15s ease}
@@ -227,6 +244,10 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
           <button class="btn ghost danger" id="paprikaRemove" hidden>Fjern opskrifter</button>
         </div>
         <input type="file" id="paprikaFile" hidden>
+      </div>
+      <div class="block">
+        <h3>Sådan flytter du retter</h3>
+        <p style="margin:0">Hold fingeren på en ret, og træk den over på en anden ret for at bytte dem om. Slip den på en tom dag for at flytte den dertil. Træk den til pilene øverst for at skifte uge.</p>
       </div>
       <div class="block">
         <h3>Overblik</h3>
@@ -390,6 +411,7 @@ function render(){
   $('#view-pool').hidden = tab !== 'ideas' && tab !== 'paprika';
   $('#view-more').hidden = tab !== 'more';
   $('#weeknav').hidden = tab !== 'week';
+  document.querySelector('.top').classList.toggle('compact', tab === 'week');
   $('#title').textContent = tab === 'more' ? 'Data' : 'Madplan';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
   $('#poolCount').textContent = poolOf('ideas').length;
@@ -430,7 +452,6 @@ function renderWeek(){
         ${addingDay !== k ? `<div class="dtools">${items.length ? `<button class="tool" data-act="add" data-day="${k}">+ Tilføj</button>` : ''}<button class="tool" data-act="fromPool" data-kind="ideas" data-day="${k}">Fra idéer</button><button class="tool" data-act="fromPool" data-kind="paprika" data-day="${k}">Fra Paprika</button></div>` : ''}
       </div></li>`;
   }
-  html += `<li class="hint">Hold fingeren på en ret, og træk den over på en anden ret for at bytte dem om. Slip den på en tom dag for at flytte den dertil. Træk til pilene øverst for at skifte uge.</li>`;
   $('#week').innerHTML = html;
   if (drag){ const src = document.querySelector(`.dish[data-id="${drag.id}"]`); if (src) src.classList.add('dragging'); }
   fillThumbs($('#week'));
