@@ -114,12 +114,19 @@ button{cursor:pointer}
 .toast button{background:none;border:none;color:var(--butter);font-weight:800}
 
 /* Ugeplan: alle 7 dage på én skærm, retten er tydeligst */
-.week{padding:0}
+.week{padding:0;display:flex;flex-direction:column;
+  min-height:min(calc(100vh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),860px);
+  min-height:min(calc(100dvh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),860px)}
+.week .day{flex:1 0 auto}
+.week .dbody{display:flex;flex-direction:column}
+.week .dishes{flex:1}
+.week .dishes li{flex:1;display:flex}
+.week .dbody > .empty{flex:1}
 .week .day{grid-template-columns:50px 1fr;gap:8px;padding:5px 12px 3px}
 .week .dishes{gap:4px}
-.week .dish{background:#222;border-color:#3a3a3a;border-radius:10px;font-size:1.08rem;font-weight:700;line-height:1.25;padding:6px 11px;min-height:37px}
-.week .dish.has-thumb{padding:2px 11px 2px 2px;gap:9px}
-.week .rthumb{width:32px;height:32px}
+.week .dish{background:#222;border-color:#3a3a3a;border-radius:10px;font-size:clamp(1.08rem,2.7vh,1.35rem);font-weight:700;line-height:1.25;padding:6px 12px;min-height:37px}
+.week .dish.has-thumb{padding:2px 12px 2px 4px;gap:10px}
+.week .rthumb{width:clamp(32px,5.6vh,50px);height:clamp(32px,5.6vh,50px)}
 .week .dish.swap{border:2px dashed var(--butter)}
 .week .dlabel .dn{font-size:.95rem;font-weight:700;color:#b8b8b8}
 .week .dlabel .dd{font-size:.72rem;margin-top:0;white-space:nowrap}
