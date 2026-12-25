@@ -6,28 +6,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Madplan">
-<meta name="theme-color" content="#23408e">
+<meta name="theme-color" content="#000000">
 <title>Madplan</title>
 <link rel="icon" type="image/png" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-192.png">
 <link rel="manifest" href="manifest.json">
 <style>
 :root{
-  color-scheme: light;
-  --bg:#f7f9fd; --surface:#ffffff; --ink:#1a2238; --muted:#5e6a86; --line:#dfe5f2;
-  --blue:#23408e; --blue-soft:#e6ecf8; --blue-ink:#ffffff;
-  --butter:#f2c94c; --butter-soft:#fdf3d2; --danger:#b3261e; --ok:#2e7d4f;
-  --shadow:0 10px 30px rgba(20,35,80,.18);
+  color-scheme: dark;
+  --bg:#000000; --surface:#161616; --ink:#ffffff; --muted:#8f8f8f; --line:#262626;
+  --blue:#ffffff; --blue-soft:#262626; --blue-ink:#000000;
+  --butter:#f2c94c; --butter-soft:#171305; --danger:#ff8a80; --ok:#7fd3a0;
+  --shadow:0 10px 30px rgba(0,0,0,.7);
   --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    color-scheme: dark;
-    --bg:#0f1730; --surface:#172142; --ink:#e8edf8; --muted:#9aa7c7; --line:#26335c;
-    --blue:#9db3f2; --blue-soft:#1f2c55; --blue-ink:#0f1730;
-    --butter:#f2c94c; --butter-soft:#3a3420; --danger:#ff8a80; --ok:#7fd3a0;
-    --shadow:0 10px 30px rgba(0,0,0,.5);
-  }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4}
@@ -119,8 +110,20 @@ button{cursor:pointer}
 .pickday span{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
 .pickday.today b::after{content:" ●";color:var(--butter)}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);max-width:92vw;animation:fade .15s ease}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;background:#2e2e2e;color:var(--ink);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);max-width:92vw;animation:fade .15s ease}
 .toast button{background:none;border:none;color:var(--butter);font-weight:800}
+
+/* Ugeplan: retten er tydeligst, alt andet er dæmpet */
+.week .dish{background:#222;border-color:#3a3a3a;font-size:1.25rem;font-weight:700;line-height:1.25;padding:12px 14px}
+.week .dish.has-thumb{padding:7px 14px 7px 7px}
+.week .rthumb{width:48px;height:48px}
+.week .dish.swap{border:2px dashed var(--butter)}
+.week .dlabel .dn{font-size:1rem;font-weight:700;color:#b8b8b8}
+.week .dlabel .dd{font-size:.78rem}
+.week .today .dlabel .dn{color:var(--butter)}
+.week .tool{color:#7d7d7d;font-weight:500;font-size:.8rem;padding:6px 2px}
+.week .dtools{margin-top:4px}
+.week .empty{border:none;padding:4px 2px;font-size:.9rem;color:#7d7d7d}
 
 /* Opskriftsvisning */
 .reader{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;animation:fade .15s ease}
